@@ -44,7 +44,7 @@ Dataset: 4,313 outbreaks from 82 weekly reports.
 - [ ] 7. Label with a local model (written, accuracy being measured)
 - [ ] 8. Validation (rows checked, second pass on uncertain labels to come)
 - [x] 9. Clustering for new patterns
-- [ ] 10. Agent workflow
+- [x] 10. Agent workflow
 - [ ] 11. Analysis and reports (weekly, monthly and overview done, settings and sources wait for the labels)
 - [ ] 12. Weekly schedule
 - [ ] 13. Final polish
@@ -55,7 +55,7 @@ Dataset: 4,313 outbreaks from 82 weekly reports.
 |---|---|
 | `pipeline/` | Collect, extract, embed, label and validate |
 | `search/` | Vector index, similar-outbreak search and clustering |
-| `agents/` | LangGraph workflow |
+| `agents/` | [LangGraph workflow](docs/agents.md) that runs every step, and the report reviewer |
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
 | `reports/` | [Overview](reports/overview.md), weekly and monthly reports |
@@ -91,6 +91,12 @@ computer. Needs Python 3.13.
 
 ```
 pip install -r requirements.txt
+python -m agents.workflow
+```
+
+Or one step at a time:
+
+```
 python -m pipeline.collect --limit 5
 python -m pipeline.extract
 python -m search.index
@@ -99,6 +105,7 @@ python -m search.patterns
 python -m pipeline.facts
 python -m pipeline.validate
 python -m analysis.report
+python -m agents.reviewer
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
