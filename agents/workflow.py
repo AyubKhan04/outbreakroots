@@ -22,7 +22,7 @@ from langgraph.graph import END, START, StateGraph
 
 from agents import reviewer
 from analysis import report
-from pipeline import collect, extract, facts, inbox, label, validate
+from pipeline import collect, extract, facts, inbox, label, settle, validate
 from search import duplicates, index, patterns
 
 ISSUE_TITLE = "Weekly run stopped"
@@ -72,6 +72,7 @@ STEPS = (
     ("facts", plain(facts.main)),
     ("embedder", embedder),
     ("labeller", labeller),
+    ("label_settler", plain(settle.main)),
     ("validator", plain(validate.main)),
     ("duplicate_finder", plain(duplicates.main)),
     ("pattern_finder", plain(patterns.main)),

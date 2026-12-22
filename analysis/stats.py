@@ -7,9 +7,11 @@ from statistics import mean
 from pipeline.collect import DATA
 from pipeline.extract import OUTBREAKS_PATH, read_rows
 from pipeline.facts import FACTS_PATH
+from pipeline.settle import SETTLED_PATH
 from pipeline.validate import LONG_BEFORE, QUEUE_PATH
 
 SLOW = 7  # Days from the first case to the report.
+NOT_NAMED = "Unknown"  # The setting when a comment names only a village or ward.
 ENOUGH = 30  # Outbreaks a state needs before its percentages are shown.
 EARLIER_WEEKS = 4  # Weekly counts are compared with the average of this many reports before.
 
@@ -29,8 +31,9 @@ def month_of(row):
 
 
 def load():
-    """Return (outbreaks, follow-ups). Each outbreak also has its facts and its doubts."""
+    """Return (outbreaks, follow-ups). Each outbreak also has its facts, labels and doubts."""
     facts = {identity(row): row for row in read_rows(FACTS_PATH)}
+    labels = {identity(row): row for row in read_rows(SETTLED_PATH)}
     doubts = defaultdict(list)
     for entry in read_rows(QUEUE_PATH):
         doubts[identity(entry)].append(entry["check"])
@@ -39,10 +42,11 @@ def load():
         if row["follow_up"] == "True":
             follow_ups.append(row)
             continue
-        fact = facts[identity(row)]
+        fact, settled = facts[identity(row)], labels[identity(row)]
         outbreaks.append({
             **row, "cases": int(row["cases"]), "deaths": int(row["deaths"]), "germs": fact["pathogens"],
             "tested": fact["patient_samples"] == "True", "days": days_to_report(row), "doubts": doubts[identity(row)],
+            "setting": settled["setting"], "source": settled["source"],
         })
     return outbreaks, follow_ups
 
@@ -82,6 +86,9 @@ def summary(rows):
         "doubtful": sum(bool(row["doubts"]) for row in rows),
         "by_disease": table(rows, "disease"),
         "by_state": table(rows, "state"),
+        "by_setting": table([row for row in rows if row["setting"] != NOT_NAMED], "setting"),
+        "water": sum("ater" in row["source"] for row in rows),
+        "food": sum("ood" in row["source"] for row in rows),
         "germs": Counter(germ for row in rows for germ in row["germs"].split("; ") if germ).most_common(),
         "deadly": sorted((row for row in rows if row["deaths"]), key=lambda row: (-row["deaths"], row["outbreak_id"])),
         "largest": sorted(rows, key=lambda row: (-row["cases"], row["outbreak_id"]))[:5],
@@ -127,6 +134,17 @@ def response(rows):
             lines.append({"state": state, "outbreaks": len(found), "germ": sum(bool(row["germs"]) for row in found) / len(found),
                           "slow": sum(days > SLOW for days in dated) / len(dated)})
     return sorted(lines, key=lambda line: (-line["germ"], line["state"]))
+
+
+def calendar_of(rows, settings, year):
+    """For each month of a year, the outbreaks that started in it at each setting."""
+    counts = Counter((int(row["start_date"][5:7]), row["setting"]) for row in rows if row["start_date"][:4] == str(year))
+    return [[counts[month, setting] for setting in settings] for month in range(1, 13)]
+
+
+def cross(rows, first, second):
+    """Count outbreaks for each pair of values."""
+    return Counter((row[first], row[second]) for row in rows)
 
 
 def patterns():

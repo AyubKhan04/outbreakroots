@@ -10,6 +10,7 @@ Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohf
 | `gold_sample.csv` | The 200 comments chosen for testing |
 | `gold_labels.csv` | Labels for those 200 comments, written by Claude, not by a person |
 | `gold_extra_labels.csv` | 60 more comments labelled by Claude, used to test the fixed rules |
+| `outbreak_labels.csv` | Setting, suspected source and lab result for each outbreak, and what each label rests on |
 | `facts.csv` | Samples, health camps, chlorination, ages and germs found, one row per outbreak |
 | `possible_duplicates.csv` | Pairs that may be one outbreak reported twice |
 | `pattern_candidates.csv` | Groups of outbreaks that may deserve a new label |
@@ -44,4 +45,5 @@ to another state, and district names not seen before. Doubtful rows stay in the
 dataset unchanged. The few dates compared with the PDFs so far were misprints in
 the report itself, not reading errors.
 
-Setting and source labels will be added later.
+The setting, source and lab labels in `outbreak_labels.csv` are never final facts.
+Each has a `_basis` column that says whether the model and the rules agree.

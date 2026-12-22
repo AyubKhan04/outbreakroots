@@ -24,7 +24,7 @@ SETTING_WORDS = tuple((name, re.compile(words, re.IGNORECASE)) for name, words i
     ("Community feast or function", r"\bfeast|\bfunction\b|ceremony|\bparty\b|birthday|gathering|social event|house ?warming|community (?:meal|lunch|dinner)"),
     ("Hotel or restaurant", r"\b(?:a|the|same|nearby|local|hotel) (?:hotel|restaurant)|restaurant|dhaba|eatery|canteen(?! area)|street food|food stall|bakery"),
     ("College or university", r"\b(?:a|an|the|nursing|engineering|polytechnic) (?:\w+ )?(?:college|university)\b(?! hospital)|"
-                              r"(?:reported|cases) from [^.,]*(?:college|university|institute of technology)\b"),
+                              r"(?:reported|cases) from (?:(?!medical)[^.,])*(?:college|university|institute of technology)\b"),
     ("School or anganwadi", r"\bschools?\b|vidyalaya|anganwadi"),
     ("Household", r"(?:same|single|one|a) family|family members (?:\w+ )?(?:ate|consumed|developed|affected)|household members"),
 ))

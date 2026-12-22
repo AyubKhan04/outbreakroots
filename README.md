@@ -28,7 +28,7 @@ meals, water sources and more.
 
 ![Outbreaks in each weekly report](reports/charts/weekly.svg)
 
-[Full weekly report](reports/weekly/2025-W13.md) · [March 2025](reports/monthly/2025-03.md) · [Overview](reports/overview.md)
+[Full weekly report](reports/weekly/2025-W13.md) · [March 2025](reports/monthly/2025-03.md) · [Overview](reports/overview.md) · [Settings and sources](reports/settings.md)
 
 Dataset: 4,313 outbreaks from 82 weekly reports.
 <!-- latest:end -->
@@ -45,7 +45,7 @@ Dataset: 4,313 outbreaks from 82 weekly reports.
 - [ ] 8. Validation (rows checked, second pass on uncertain labels to come)
 - [x] 9. Clustering for new patterns
 - [x] 10. Agent workflow
-- [ ] 11. Analysis and reports (weekly, monthly and overview done, settings and sources wait for the labels)
+- [ ] 11. Analysis and reports (done with labels from fixed rules, to be updated with the AI labels)
 - [ ] 12. Weekly update (starts when a PDF is uploaded to [`inbox/`](inbox/README.md), not yet tried on GitHub)
 - [ ] 13. Final polish
 
@@ -58,7 +58,7 @@ Dataset: 4,313 outbreaks from 82 weekly reports.
 | `agents/` | [LangGraph workflow](docs/agents.md) that runs every step, and the report reviewer |
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
-| `reports/` | [Overview](reports/overview.md), weekly and monthly reports |
+| `reports/` | [Overview](reports/overview.md), [settings and sources](reports/settings.md), weekly and monthly reports |
 | `web/` | The [Streamlit website](web/README.md) |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
@@ -107,6 +107,7 @@ python -m search.index
 python -m search.duplicates
 python -m search.patterns
 python -m pipeline.facts
+python -m pipeline.settle
 python -m pipeline.validate
 python -m analysis.report
 python -m agents.reviewer

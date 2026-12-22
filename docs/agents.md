@@ -11,6 +11,7 @@ uploaded to [`inbox/`](../inbox/README.md).
 | Extractor, facts | Reads the outbreak rows, then samples, ages and germs |
 | Embedder | Adds new sentences to the search index |
 | Labeller | Labels new comments, if a local model is running. Otherwise it is skipped |
+| Label settler | Combines the model's labels with the fixed rules |
 | Validator | Lists doubtful rows for review |
 | Duplicate and pattern finders | List possible repeats and new causes |
 | Report writer | Writes the reports and the README summary |

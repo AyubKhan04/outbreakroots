@@ -17,6 +17,8 @@ from pipeline.collect import DATA
 ROOT = DATA.parent
 REPORTS = ROOT / "reports"
 README = ROOT / "README.md"
+FULL_YEAR = 2024
+RULES_CHECK = "57 settings and 58 sources"  # From docs/labelling.md.
 START, END = "<!-- latest:start -->", "<!-- latest:end -->"
 NOTE = ("Source: Integrated Disease Surveillance Programme (IDSP), Ministry of Health & Family Welfare, "
         "Government of India. This is a research project, not official health guidance.")
@@ -47,6 +49,11 @@ def body(numbers):
     """The part that weekly and monthly reports share."""
     lines = ["## Diseases", "", *rows_table("Disease", numbers["by_disease"], 10), "",
              "## States", "", *rows_table("State or territory", numbers["by_state"], 10), ""]
+    if numbers["by_setting"]:
+        named = sum(line["outbreaks"] for line in numbers["by_setting"])
+        lines += ["## Where people fell ill", "", f"The comment names a setting for {named:,} of {count(numbers['outbreaks'], 'outbreak')}.", "",
+                  *rows_table("Setting", numbers["by_setting"]), ""]
+    lines += [f"Water is a suspected source in {numbers['water']:,} of {count(numbers['outbreaks'], 'outbreak')}, and food in {numbers['food']:,}.", ""]
     if numbers["deadly"]:
         lines += ["## Outbreaks with deaths", "", *outbreak_table(numbers["deadly"]), ""]
     lines += ["## Largest outbreaks", "", *outbreak_table(numbers["largest"]), "",
@@ -123,6 +130,41 @@ def overview(outbreaks, weeks, folder):
     return "\n".join(lines)
 
 
+def settings_report(outbreaks, folder):
+    """Where outbreaks happen and what is suspected, over all reports."""
+    named = [row for row in outbreaks if row["setting"] != stats.NOT_NAMED]
+    by_setting = stats.table(named, "setting")
+    charts.bars([(line["name"], line["outbreaks"]) for line in by_setting], folder / "settings.svg", "Where people fell ill",
+                f"Outbreaks whose comment names a setting: {len(named):,} of {len(outbreaks):,}.")
+    columns = [line["name"] for line in by_setting[:8]]
+    diseases = [line["name"] for line in stats.table(named, "disease")[:8]]
+    pairs, months = stats.cross(named, "disease", "setting"), stats.calendar_of(named, columns, FULL_YEAR)
+    states = [line for line in stats.table(outbreaks, "state") if line["outbreaks"] >= stats.ENOUGH]
+    sources = stats.cross(outbreaks, "state", "source")
+    water = sorted(((sources[line["name"], "Water"] + sources[line["name"], "Food and water"], line) for line in states),
+                   key=lambda pair: -pair[0] / pair[1]["outbreaks"])
+    head = lambda first: [f"| {first} | " + " | ".join(columns) + " |", "|---|" + "---:|" * len(columns)]
+    return "\n".join([
+        "# Settings and sources", "",
+        "Labels come from fixed rules and, where it has read the comment, a small AI model. On 60 comments that the rules",
+        f"had not seen, they agreed with Claude's labels on {RULES_CHECK}. No person has checked them.",
+        "[How the labels are made](../docs/labelling.md).", "",
+        "![Where people fell ill](charts/settings.svg)", "",
+        "Most comments name only a village or ward. Large events are also more likely to be noticed and reported",
+        "than a sick household, so these counts do not show which setting is riskier.", "",
+        "## Diseases at each setting", "", *head("Disease"),
+        *(f"| {disease} | " + " | ".join(str(pairs[disease, name]) for name in columns) + " |" for disease in diseases), "",
+        f"## Through the year {FULL_YEAR}", "",
+        f"Outbreaks by the month they started. {FULL_YEAR} is the only year with nearly every report.", "", *head("Month"),
+        *(f"| {calendar.month_name[number]} | " + " | ".join(map(str, counts)) + " |" for number, counts in enumerate(months, start=1)), "",
+        "## Suspected water", "",
+        f"Outbreaks where the comment blames water or says that samples of it were unfit. States with {stats.ENOUGH} or more outbreaks.", "",
+        "| State or territory | Suspected water | Outbreaks | Share |", "|---|---:|---:|---:|",
+        *(f"| {line['name']} | {times} | {line['outbreaks']} | {times / line['outbreaks']:.0%} |" for times, line in water), "",
+        "---", "", NOTE, "",
+    ])
+
+
 def latest(outbreaks, weeks, months):
     """The part of the README between the two markers."""
     week = max(weeks)
@@ -137,7 +179,7 @@ def latest(outbreaks, weeks, months):
     if complete:
         year, month = max(complete)
         lines[-1] += f" · [{calendar.month_name[month]} {year}](reports/monthly/{year}-{month:02}.md)"
-    lines[-1] += " · [Overview](reports/overview.md)"
+    lines[-1] += " · [Overview](reports/overview.md) · [Settings and sources](reports/settings.md)"
     return "\n".join([*lines, "", f"Dataset: {len(outbreaks):,} outbreaks from {len(weeks)} weekly reports.", END])
 
 
@@ -155,6 +197,7 @@ def main():
     for month, rows in months.items():
         write(REPORTS / "monthly" / f"{month[0]}-{month[1]:02}.md", monthly_report(month, rows))
     write(REPORTS / "overview.md", overview(outbreaks, weeks, REPORTS / "charts"))
+    write(REPORTS / "settings.md", settings_report(outbreaks, REPORTS / "charts"))
     readme = README.read_text(encoding="utf-8")
     if START not in readme or END not in readme:
         print("README.md has lost the markers around its latest-week section", file=sys.stderr)

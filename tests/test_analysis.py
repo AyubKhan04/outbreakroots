@@ -8,7 +8,7 @@ SOURCE = {"source_url": "https://example.org/report", "source_page": "3"}
 def outbreak(number, week=10, **changes):
     return {"outbreak_id": f"ID{number}", "report_year": "2024", "report_week": str(week), "state": "Goa",
             "district": "North Goa", "disease": "Cholera", "cases": 5, "deaths": 0, "reported_late": "False",
-            "germs": "", "tested": False, "days": 1, "doubts": [], "comment": "Secret detail.", **SOURCE, **changes}
+            "germs": "", "tested": False, "days": 1, "doubts": [], "setting": "Unknown", "source": "Food", "comment": "Secret detail.", **SOURCE, **changes}
 
 
 def test_a_week_belongs_to_the_month_of_its_thursday():
@@ -38,6 +38,7 @@ def test_weekly_report_adds_up_and_quotes_no_comment():
     assert "| Measles | 1 | 1,200 | 1 |" in text
     assert "mentioned in 1 of 2 outbreaks, and a germ was found in 1." in text
     assert "1 of 2 outbreaks with usable dates took more than 7 days" in text
+    assert "Water is a suspected source in 0 of 2 outbreaks, and food in 2." in text
     assert "Secret" not in text
 
 

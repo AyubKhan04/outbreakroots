@@ -16,6 +16,7 @@ import duckdb
 from pipeline.collect import DATA
 from pipeline.extract import OUTBREAKS_PATH
 from pipeline.facts import FACTS_PATH
+from pipeline.settle import SETTLED_PATH
 from pipeline.validate import QUEUE_PATH
 
 REPORTS = DATA.parent / "reports"
@@ -27,19 +28,20 @@ def number(text):
     return int(text.replace(",", ""))
 
 
-def connect(outbreaks=OUTBREAKS_PATH, facts=FACTS_PATH, queue=QUEUE_PATH):
+def connect(outbreaks=OUTBREAKS_PATH, facts=FACTS_PATH, queue=QUEUE_PATH, labels=SETTLED_PATH):
     """Load the data files into a private in-memory database."""
     database = duckdb.connect()
-    for name, path in (("rows", outbreaks), ("facts", facts), ("queue", queue)):
+    for name, path in (("rows", outbreaks), ("facts", facts), ("queue", queue), ("labels", labels)):
         database.execute(f"create table {name} as select * from read_csv(?, header = true, all_varchar = true)", [str(path)])
     database.execute("""
         create table outbreaks as
         select r.* replace (r.cases::int as cases, r.deaths::int as deaths, r.report_year::int as report_year, r.report_week::int as report_week),
-               f.pathogens, f.patient_samples = 'True' as tested,
+               l.setting, l.source, f.pathogens, f.patient_samples = 'True' as tested,
                strptime(r.report_year || '-W' || lpad(r.report_week, 2, '0') || '-4', '%G-W%V-%u')::date as thursday,
                date_diff('day', try_cast(r.start_date as date), try_cast(r.reporting_date as date)) as days,
                exists (select 1 from queue q where (q.outbreak_id, q.report_year, q.report_week) = (r.outbreak_id, r.report_year, r.report_week)) as doubtful
         from rows r join facts f using (outbreak_id, report_year, report_week)
+        join labels l using (outbreak_id, report_year, report_week)
         where r.follow_up <> 'True'""")
     return database
 
@@ -73,12 +75,12 @@ class Review:
                 cells = [cell.strip() for cell in line.strip("|").split("|")]
                 if set(line) <= set("|-: "):
                     continue
-                if cells[0] in ("Disease", "State or territory", "Outbreak"):
+                if cells[0] in ("Disease", "State or territory", "Setting", "Outbreak"):
                     heading = cells[0]
                 elif heading == "Outbreak":
                     self.outbreak(cells)
                 else:
-                    self.total("disease" if heading == "Disease" else "state", cells, named)
+                    self.total({"Disease": "disease", "Setting": "setting"}.get(heading, "state"), cells, named)
             elif re.search(r"\d", line) and not self.sentence(line):
                 self.problems.append(f"{self.name}: cannot check {line!r}")
         return self.problems
@@ -124,6 +126,9 @@ class Review:
              "count(*) filter (tested), count(*), count(*) filter (pathogens is not null)"),
             (rf"- {SAMPLE} of {SAMPLE} outbreaks? with usable dates took more than 7 days to be reported\.",
              "count(*) filter (days between 8 and 90), count(*) filter (days between 0 and 90)"),
+            (rf"The comment names a setting for {SAMPLE} of {SAMPLE} outbreaks?\.", "count(*) filter (setting <> 'Unknown'), count(*)"),
+            (rf"Water is a suspected source in {SAMPLE} of {SAMPLE} outbreaks?, and food in {SAMPLE}\.",
+             "count(*) filter (source in ('Water', 'Food and water')), count(*), count(*) filter (source in ('Food', 'Food and water'))"),
             (rf"- {SAMPLE} outbreaks? started in an earlier week but .*", "count(*) filter (reported_late = 'True')"),
             (rf"- {SAMPLE} outbreaks? may hold a mistake and .*", "count(*) filter (doubtful)"),
         )
