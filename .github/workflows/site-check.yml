@@ -1,0 +1,15 @@
+name: Site check (temporary)
+on:
+  push:
+    branches: [claude/project-thread-dqenzm]
+permissions:
+  contents: read
+jobs:
+  robots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask for robots.txt once
+        run: |
+          code=$(curl -sS -m 60 -A "WeeklyReportCollector/0.1" -o /dev/null -w '%{http_code}' https://idsp.mohfw.gov.in/robots.txt || true)
+          echo "::notice title=IDSP robots.txt::HTTP $code"
