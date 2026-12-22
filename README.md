@@ -12,8 +12,26 @@ meals, water sources and more.
 
 ## Latest week
 
-This section will show the latest summary, key charts, dataset size, label
-accuracy and update time once the pipeline is running.
+<!-- latest:start -->
+**Week 13 of 2025** is the newest report collected.
+
+**40 outbreaks** in 15 states and territories, with 763 cases and 1 death. That is fewer than the average of 48 in the 4 reports before.
+
+| Disease | Outbreaks | Cases | Deaths |
+|---|---:|---:|---:|
+| Chickenpox | 12 | 105 | 0 |
+| Acute Diarrheal Disease | 7 | 170 | 0 |
+| Hepatitis A | 6 | 136 | 0 |
+| Food Poisoning | 4 | 151 | 0 |
+| Measles | 4 | 110 | 0 |
+| 6 more | 7 | 91 | 1 |
+
+![Outbreaks in each weekly report](reports/charts/weekly.svg)
+
+[Full weekly report](reports/weekly/2025-W13.md) · [March 2025](reports/monthly/2025-03.md) · [Overview](reports/overview.md) · [Settings and sources](reports/settings.md)
+
+Dataset: 4,313 outbreaks from 82 weekly reports.
+<!-- latest:end -->
 
 ## Build status
 
@@ -21,14 +39,14 @@ accuracy and update time once the pipeline is running.
 - [ ] 2. Collect the report links and PDFs (written, not yet run on the live site)
 - [ ] 3. Extract outbreak rows (works on reports that number each outbreak, not yet on older ones such as 2011 and 2013)
 - [ ] 4. Backfill past years (82 reports done)
-- [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
+- [x] 5. Label 200 test comments (by Claude, not by a person)
 - [x] 6. Vector search
-- [ ] 7. Label with a local model (written, waiting for the hand labels to measure accuracy)
-- [ ] 8. Validation
-- [ ] 9. Clustering for new patterns
-- [ ] 10. Agent workflow
-- [ ] 11. Analysis and reports
-- [ ] 12. Weekly schedule
+- [ ] 7. Label with a local model (written, accuracy being measured)
+- [ ] 8. Validation (rows checked, second pass on uncertain labels to come)
+- [x] 9. Clustering for new patterns
+- [x] 10. Agent workflow
+- [ ] 11. Analysis and reports (done with labels from fixed rules, to be updated with the AI labels)
+- [ ] 12. Weekly update (starts when a PDF is uploaded to [`inbox/`](inbox/README.md), not yet tried on GitHub)
 - [ ] 13. Final polish
 
 ## Folders
@@ -37,10 +55,10 @@ accuracy and update time once the pipeline is running.
 |---|---|
 | `pipeline/` | Collect, extract, embed, label and validate |
 | `search/` | Vector index, similar-outbreak search and clustering |
-| `agents/` | LangGraph workflow |
+| `agents/` | [LangGraph workflow](docs/agents.md) that runs every step, and the report reviewer |
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
-| `reports/` | Weekly and monthly reports |
+| `reports/` | [Overview](reports/overview.md), [settings and sources](reports/settings.md), weekly and monthly reports |
 | `web/` | The [Streamlit website](web/README.md) |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
@@ -66,6 +84,10 @@ streamlit run web/app.py
 
 [How to publish it for free](web/README.md#publish-it-for-free)
 
+## Add a new week
+
+Upload the PDF to [`inbox/`](inbox/README.md). GitHub does the rest.
+
 ## Collect and extract
 
 The IDSP site refuses requests from GitHub's servers, so these run on your own
@@ -73,11 +95,22 @@ computer. Needs Python 3.13.
 
 ```
 pip install -r requirements.txt
+python -m agents.workflow
+```
+
+Or one step at a time:
+
+```
 python -m pipeline.collect --limit 5
 python -m pipeline.extract
 python -m search.index
 python -m search.duplicates
+python -m search.patterns
 python -m pipeline.facts
+python -m pipeline.settle
+python -m pipeline.validate
+python -m analysis.report
+python -m agents.reviewer
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the

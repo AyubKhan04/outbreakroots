@@ -1,0 +1,53 @@
+outbreak_id,report_year,report_week,state,district,check,detail,source_url,source_page
+JH/PAC/2023/31/904,2023,31,Bihar,Pashchim Champaran,ID belongs to another state,"JH is Jharkhand, the row says Bihar",https://drive.google.com/file/d/1WbqirOXgbmGUZ4RJm2lstPviLlfRJDDI/view,18
+KL/THI/2023/39/1334,2023,39,Kerala,Thiruvananthapuram,Reported before it started,"started 2023-09-27, reported 2023-09-25",https://drive.google.com/file/d/1zYcQ-s1bn2oIZC7s75StEv3gfH7-SG9m/view,14
+KL/MLP/2023/40/1373,2023,40,Kerala,Malappuram,Reported before it started,"started 2023-10-05, reported 2023-05-07",https://drive.google.com/file/d/1_Eld-OoL2R7Jep_egDvTejeVoA1UqZHH/view,9
+UP/GON/2023/41/1440,2023,41,Uttar Pradesh,Gonda,Starts long before the report,"started 2023-01-10, week ended 2023-10-15",https://drive.google.com/file/d/1bfBuLDqCgReHfZmfn0vGSishe-joRspF/view,14
+KN/CKR/2023/48/1711,2023,48,Karnataka,Chikkaballapura,Reported before it started,"started 2023-12-04, reported 2023-12-02",https://drive.google.com/file/d/12j_m_utGsNBRwiEckjuwzSCdpcFvrLlO/view,5
+KN/CKR/2023/48/1711,2023,48,Karnataka,Chikkaballapura,Starts after the report week,"started 2023-12-04, week ended 2023-12-03",https://drive.google.com/file/d/12j_m_utGsNBRwiEckjuwzSCdpcFvrLlO/view,5
+JH/GDA/2023/48/1728,2023,48,Jharkhand,Godda,Very large outbreak,4850 cases,https://drive.google.com/file/d/12j_m_utGsNBRwiEckjuwzSCdpcFvrLlO/view,11
+KL/RNA/2023/49/1744,2023,49,Karnataka,Ramanagara,ID belongs to another state,"KL is Kerala, the row says Karnataka",https://drive.google.com/file/d/1lABEzjOsFk3hNk-BBFyc7vVRO773XpHN/view,7
+OR/SUN/2023/50/1795,2023,50,Odisha,Sundargarh,Very large outbreak,3001 cases,https://drive.google.com/file/d/1EOIJyqtZLVjDIz1q7-sjZBn6hMFM1bZ9/view,11
+MH/NAN/2024/06/183,2024,6,Maharashtra,Nanded,Very large outbreak,1000 cases,https://drive.google.com/file/d/171CIVyUf_g8WWV5iy-BBsxOJ-w3TjxeK/view,10
+WB/UDU/2024/08/252,2024,8,Karnataka,Udupi,ID belongs to another state,"WB is West Bengal, the row says Karnataka",https://drive.google.com/file/d/1RPKEGDrNDELaz3LKfCCY9NC8kC8PufB4/view,6
+KL/MLP/2024/12/535,2024,13,Kerala,Malappuram,Reported before it started,"started 2024-03-26, reported 2024-03-25",https://drive.google.com/file/d/1FdbshEogmU7Ut4wY8iNKEVDE6J-4gGm_/view,9
+BH/BGS/2024/16/664,2024,16,Bihar,Begusarai,Starts long before the report,"started 2024-01-16, week ended 2024-04-21",https://drive.google.com/file/d/1Z4wqatbeSAiQogSZpSyfh0TPhtsIGbpO/view,4
+HR/FTB/2024/20/935,2024,20,Haryana,Fatehabad,Reported before it started,"started 2024-05-18, reported 2024-05-17",https://drive.google.com/file/d/1BFi8uM9DDwb0Q-X-1vJ4pCiUJqMWryAe/view,11
+JK/ESI/2024/22/1061,2024,22,Jharkhand,East Singhbhum,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,9
+JK/KOE/2024/22/1062,2024,22,Jharkhand,Koderma,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,9
+JK/LAT/2024/22/1063,2024,22,Jharkhand,Latehar,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,9
+JK/SBG/2024/22/1064,2024,22,Jharkhand,Sahebganj,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,9
+MH/GAD/2024/22/1087,2024,22,Maharashtra,Gadchiroli,Starts long before the report,"started 2024-01-25, week ended 2024-06-02",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,16
+UP/SID/2024/22/1106,2024,22,Uttar Pradesh,Siddharth Nagar,Starts long before the report,"started 2024-01-29, week ended 2024-06-02",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,23
+AS/JRT/2024/22/1111,2024,22,Assam,Jorhat,Starts long before the report,"started 2024-01-24, week ended 2024-06-02",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,26
+JH/WSI/2024/22/1112,2024,22,Jharkhand,West Singhbhum,Starts long before the report,"started 2024-01-19, week ended 2024-06-02",https://drive.google.com/file/d/1J3BzC_ocEoWG2nbQiuRSvfbD7h1Vw0Bw/view,26
+JK/HAZ/2024/23/1122,2024,23,Jharkhand,Hazaribagh,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1oW5w73kaCCnaeJmQU6lJOwy-afvX_5O3/view,5
+MP/KHR/2024/23/1135,2024,23,Madhya Pradesh,Khargone,No cases,0 cases,https://drive.google.com/file/d/1oW5w73kaCCnaeJmQU6lJOwy-afvX_5O3/view,10
+MH/SGL/2024/24/1220,2024,24,Maharashtra,Sangli,Reported before it started,"started 2024-06-12, reported 2024-06-11",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,20
+MH/SGL/2024/24/1221,2024,24,Maharashtra,Sangli,Reported before it started,"started 2024-06-12, reported 2024-06-11",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,20
+AP/VKP/2024/24/1237,2024,24,Andhra Pradesh,Kakinada,Starts long before the report,"started 2024-01-14, week ended 2024-06-16",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,27
+JH/PAK/2024/24/1241,2024,24,Jharkhand,Pakur,Starts long before the report,"started 2024-01-09, week ended 2024-06-16",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,28
+MP/RGD/2024/24/1247,2024,24,Maharashtra,Raigad,Starts long before the report,"started 2024-01-15, week ended 2024-06-16",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,29
+MP/RGD/2024/24/1247,2024,24,Maharashtra,Raigad,ID belongs to another state,"MP is Madhya Pradesh, the row says Maharashtra",https://drive.google.com/file/d/1JquWgitb12IqEsQh34sX1IQ5g9L2IiW6/view,29
+OR/MBJ/2024/25/1293,2024,25,Odisha,Mayurbhanj,Reported before it started,"started 2024-06-20, reported 2024-06-19",https://drive.google.com/file/d/1zNmXoGphKZJBRg5fv2ak9rOFS7isXJqv/view,17
+AP/KKN/2024/26/1372,2024,26,Andhra Pradesh,Kakinada,Starts long before the report,"started 2024-01-23, week ended 2024-06-30",https://drive.google.com/file/d/1nqmrT1K0yMGVLubn_1c3OR5Tjh7OmIW1/view,25
+GJ/AHM/2024/28/1462,2024,28,Gujarat,Ahmedabad,Reported before it started,"started 2024-07-10, reported 2024-07-09",https://drive.google.com/file/d/1n4uySrCezHyJbLipKwwh1KfEewON_gDh/view,9
+MZ/AZL/2024/29/1615,2024,29,Mizoram,Aizawl,Reported before it started,"started 2024-07-27, reported 2024-07-20",https://drive.google.com/file/d/1PtXxrZ4jXTUqN93sMi1mds74n-oxCrOm/view,22
+MZ/AZL/2024/29/1615,2024,29,Mizoram,Aizawl,Starts after the report week,"started 2024-07-27, week ended 2024-07-21",https://drive.google.com/file/d/1PtXxrZ4jXTUqN93sMi1mds74n-oxCrOm/view,22
+CT/RIG/2024/31/1850,2024,31,Chhattisgarh,Raigarh,Starts long before the report,"started 2024-04-04, week ended 2024-08-04",https://drive.google.com/file/d/1lKaVabDcJwf64Cj3C_v-IbLkA878JHxI/view,25
+MN/KKH/2024/31/1855,2024,31,Manipur,Kakching,No cases,0 cases,https://drive.google.com/file/d/1lKaVabDcJwf64Cj3C_v-IbLkA878JHxI/view,26
+AP/PNA/2024/32/1960,2024,32,Madhya Pradesh,Panna,ID belongs to another state,"AP is Andhra Pradesh, the row says Madhya Pradesh",https://drive.google.com/file/d/1R48Z4mop81jCe8hRRq-yONUDo0y3ZRtt/view,35
+JK/SIM/2024/39/2383,2024,39,Jharkhand,Simdega,ID belongs to another state,"JK is Jammu and Kashmir, the row says Jharkhand",https://drive.google.com/file/d/1U9yLalb31zQCj8Sx6XVNqvSSl-j4rm_J/view,7
+MN/IMW/2024/43/2634,2024,43,Manipur,Imphal West,Very large outbreak,3007 cases,https://drive.google.com/file/d/1ckrHLT9YO4ioQ7B0PQX1jlsSGkm_AsQT/view,15
+AP/ASR/2024/46/2764,2024,46,Andhra Pradesh,Alluri Sitharama Raju,Starts long before the report,"started 2024-01-03, week ended 2024-11-17",https://drive.google.com/file/d/1aEF2AI-e-XLx29QWfA4JBAWsSmnu9QcZ/view,18
+AS/KOK/2024/47/2775,2024,47,Assam,Kokrajhar,Starts long before the report,"started 2024-01-23, week ended 2024-11-24",https://drive.google.com/file/d/1gpGTcGuBf4ZyDJK6FXMsu9yxzw0WsiYi/view,5
+CT/SUK/2024/47/2780,2024,47,Chhattisgarh,Sukma,Starts long before the report,"started 2024-01-17, week ended 2024-11-24",https://drive.google.com/file/d/1gpGTcGuBf4ZyDJK6FXMsu9yxzw0WsiYi/view,6
+OR/KHD/2024/47/2820,2024,47,Odisha,Khordha,Starts long before the report,"started 2024-01-13, week ended 2024-11-24",https://drive.google.com/file/d/1gpGTcGuBf4ZyDJK6FXMsu9yxzw0WsiYi/view,18
+UP/KAS/2024/52/3015,2024,52,Uttar Pradesh,Kasganj,Starts long before the report,"started 2024-07-24, week ended 2024-12-29",https://drive.google.com/file/d/1KSBt394Clc-njJck9l-MsxsO8wiZEP0_/view,12
+CT/MHS/2025/01/04,2025,1,Gujarat,Mahesana,ID belongs to another state,"CT is Chhattisgarh, the row says Gujarat",https://drive.google.com/file/d/1S-Nw1WSp_GngcPFZt354ebS8VPBD-DI9/view,4
+AP/KLM/2025/01/10,2025,1,Kerala,Kollam,ID belongs to another state,"AP is Andhra Pradesh, the row says Kerala",https://drive.google.com/file/d/1S-Nw1WSp_GngcPFZt354ebS8VPBD-DI9/view,6
+UP/LTP/2025/01/25,2025,1,Uttar Pradesh,Lalitpur,Starts long before the report,"started 2024-01-29, week ended 2025-01-05",https://drive.google.com/file/d/1S-Nw1WSp_GngcPFZt354ebS8VPBD-DI9/view,10
+UP/BLP/2025/01/27,2025,1,Uttar Pradesh,Balrampur,Starts long before the report,"started 2024-08-25, week ended 2025-01-05",https://drive.google.com/file/d/1S-Nw1WSp_GngcPFZt354ebS8VPBD-DI9/view,11
+UP/BLP/2025/01/28,2025,1,Uttar Pradesh,Balrampur,Starts long before the report,"started 2024-08-21, week ended 2025-01-05",https://drive.google.com/file/d/1S-Nw1WSp_GngcPFZt354ebS8VPBD-DI9/view,11
+KL/KNR/2025/06/209,2025,6,Kerala,Kannur,Very large outbreak,1529 cases,https://drive.google.com/file/d/1rB7lRuFPJehunDAEi4fCK0g6gFBAbj11/view,8
+OR/KHR/2025/13/570,2025,13,Odisha,Khordha,No cases,0 cases,https://drive.google.com/file/d/17KUukYNBjx8JXYRyFWFe9ENe2JFCnPTi/view,11

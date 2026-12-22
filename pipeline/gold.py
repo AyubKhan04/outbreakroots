@@ -1,7 +1,12 @@
-"""Build the hand-labelling sheet and read it back once it is filled in.
+"""Choose the 200 test comments, and make a sheet for a person to check some of them.
 
-    python -m pipeline.gold --make sheet.xlsx     # choose 200 comments, write the sheet
-    python -m pipeline.gold --read sheet.xlsx     # check the labels, save them as CSV
+    python -m pipeline.gold --make sheet.xlsx      # choose 200 comments, write a blank sheet
+    python -m pipeline.gold --read sheet.xlsx      # check a filled sheet, save it as CSV
+    python -m pipeline.gold --check sheet.xlsx     # write a blank sheet with 30 of the comments
+    python -m pipeline.gold --compare sheet.xlsx   # how often a filled sheet agrees with the CSV
+
+Claude labelled the 200 comments in data/gold_labels.csv, following GUIDE. No
+person did, which is why --check and --compare exist.
 
 Most comments name no setting, so a plain random sample would hold very few
 weddings or funerals. Comments are therefore drawn from groups found by keyword,
@@ -15,6 +20,7 @@ import csv
 import random
 import re
 import sys
+from collections import Counter
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -26,7 +32,9 @@ from pipeline.labels import LAB_CONFIRMED, SETTINGS, SOURCES
 
 SAMPLE_PATH = DATA / "gold_sample.csv"
 LABELS_PATH = DATA / "gold_labels.csv"
+LABEL_FIELDS = ("outbreak_id", "setting", "source", "source_detail", "lab_confirmed", "notes")
 SEED = 2026
+CHECKED = 30
 
 # Name, keywords, how many to draw. A comment joins the first group it matches.
 GROUPS = (
@@ -208,6 +216,23 @@ def read_sheet(path, sample):
     return labels, problems
 
 
+def saved_sample():
+    """Return the comments already chosen, with their outbreak rows."""
+    by_id = {(r["outbreak_id"], r["report_year"], r["report_week"]): r for r in read_rows(OUTBREAKS_PATH)}
+    return [{**by_id[s["outbreak_id"], s["report_year"], s["report_week"]], **s} for s in read_rows(SAMPLE_PATH)]
+
+
+def compare(checked, labels):
+    """Say how often a person's labels match the saved ones, and list each difference."""
+    saved = {row["outbreak_id"]: row for row in labels}
+    names = ("setting", "source", "lab_confirmed")
+    same = Counter(name for row in checked for name in names if row[name] == saved[row["outbreak_id"]][name])
+    return [f"{name}: {same[name]} of {len(checked)} agree" for name in names] + [
+        f"{row['outbreak_id']} {name}: person {row[name]!r}, Claude {saved[row['outbreak_id']][name]!r}"
+        for row in checked for name in names if row[name] != saved[row["outbreak_id"]][name]
+    ]
+
+
 def write_csv(path, names, rows):
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, names, lineterminator="\n", extrasaction="ignore")
@@ -216,26 +241,37 @@ def write_csv(path, names, rows):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Make or read the hand-labelling sheet.")
+    parser = argparse.ArgumentParser(description="Make, read or compare the labelling sheet.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--make", metavar="FILE")
     action.add_argument("--read", metavar="FILE")
+    action.add_argument("--check", metavar="FILE")
+    action.add_argument("--compare", metavar="FILE")
     args = parser.parse_args(argv)
     if args.make:
         if SAMPLE_PATH.exists():
             # Keep the comments already chosen, so that finished labels still match.
-            by_id = {(r["outbreak_id"], r["report_year"], r["report_week"]): r for r in read_rows(OUTBREAKS_PATH)}
-            sample = [{**by_id[s["outbreak_id"], s["report_year"], s["report_week"]], **s} for s in read_rows(SAMPLE_PATH)]
+            sample = saved_sample()
         else:
             sample = choose(read_rows(OUTBREAKS_PATH))
             write_csv(SAMPLE_PATH, SAMPLE_FIELDS, sample)
         write_sheet(sample, args.make)
         print(f"Wrote {len(sample)} comments to {args.make}")
         return 0
-    labels, problems = read_sheet(args.read, read_rows(SAMPLE_PATH))
+    if args.check:
+        # A plain random choice, so that the agreement is a fair picture of all 200.
+        sample = random.Random(SEED).sample(saved_sample(), CHECKED)
+        write_sheet([{**row, "number": number} for number, row in enumerate(sample, start=1)], args.check)
+        print(f"Wrote {CHECKED} comments to {args.check}")
+        return 0
+    labels, problems = read_sheet(args.read or args.compare, read_rows(SAMPLE_PATH))
     for problem in problems:
         print(problem, file=sys.stderr)
-    write_csv(LABELS_PATH, ("outbreak_id", "setting", "source", "source_detail", "lab_confirmed", "notes"), labels)
+    if args.compare:
+        for line in compare(labels, read_rows(LABELS_PATH)):
+            print(line)
+        return 1 if problems else 0
+    write_csv(LABELS_PATH, LABEL_FIELDS, labels)
     print(f"Saved {len(labels)} labelled comments")
     return 1 if problems else 0
 

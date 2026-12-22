@@ -18,6 +18,7 @@ from datetime import date
 
 import pdfplumber
 
+from pipeline.districts import tidy
 from pipeline.collect import DATA, INDEX_PATH, RAW_DIR, read_index
 
 OUTBREAKS_PATH = DATA / "outbreaks.csv"
@@ -91,6 +92,7 @@ class Outbreak:
     report_week: int
     state: str
     district: str
+    district_as_printed: str
     disease: str
     disease_as_printed: str
     cases: int
@@ -169,12 +171,14 @@ def build_outbreak(cells, section, page, source):
         raise ValueError(f"expected {expected} columns, found {len(cells)}")
     if "" in cells:
         raise ValueError(f"column {cells.index('') + 1} is empty")
+    state, district = clean_state(cells[1]), join_lines(cells[2])
     return Outbreak(
         outbreak_id=cells[0],
         report_year=source.year,
         report_week=source.week,
-        state=clean_state(cells[1]),
-        district=join_lines(cells[2]),
+        state=state,
+        district=tidy(state, district),
+        district_as_printed=district,
         disease=clean_disease(cells[3]),
         disease_as_printed=join_lines(cells[3]),
         cases=clean_count(cells[4], "cases"),
