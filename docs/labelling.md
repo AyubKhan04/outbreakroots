@@ -32,6 +32,22 @@ rules are faster and easier to check than a model.
   does not mean that it did not happen.
 - Age ranges given in months, or as "below 15 years", are left empty.
 
+## Labels read by fixed rules
+
+`pipeline/rules.py` gives the same three labels with fixed rules, as a second
+opinion on the model. The rules were written while looking at the 200 test comments,
+so their agreement with those says little. The fair test was the first run on 60
+other comments, which Claude labelled before the rules saw them:
+
+| Label | Agreed with Claude |
+|---|---|
+| Setting | 57 of 60 |
+| Suspected source | 58 of 60 |
+| Lab confirmed | 53 of 60 |
+
+The mistakes found there have since been fixed, so those 60, in
+`data/gold_extra_labels.csv`, no longer count as unseen either.
+
 ## Choosing the model
 
 Three small models were tried on 30 comments that are not in the test

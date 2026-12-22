@@ -9,6 +9,7 @@ Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohf
 | `outbreaks.csv` | One row per outbreak, with source link and page |
 | `gold_sample.csv` | The 200 comments chosen for testing |
 | `gold_labels.csv` | Labels for those 200 comments, written by Claude, not by a person |
+| `gold_extra_labels.csv` | 60 more comments labelled by Claude, used to test the fixed rules |
 | `facts.csv` | Samples, health camps, chlorination, ages and germs found, one row per outbreak |
 | `possible_duplicates.csv` | Pairs that may be one outbreak reported twice |
 | `pattern_candidates.csv` | Groups of outbreaks that may deserve a new label |

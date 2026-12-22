@@ -2,6 +2,7 @@
 
     python -m agents.workflow              # everything, starting with new reports
     python -m agents.workflow --offline    # skip the download, use the PDFs already here
+    python -m agents.workflow --inbox      # take in the PDFs uploaded to inbox/ instead
 
 Each step is an ordinary program that can also be run alone. The first one that
 fails stops the run, so a report is never written from half-finished data, and the
@@ -21,15 +22,16 @@ from langgraph.graph import END, START, StateGraph
 
 from agents import reviewer
 from analysis import report
-from pipeline import collect, extract, facts, label, validate
+from pipeline import collect, extract, facts, inbox, label, validate
 from search import duplicates, index, patterns
 
 ISSUE_TITLE = "Weekly run stopped"
-LABEL_MINUTES = 300
+LABEL_LIMIT = 300  # New comments in one run. The Label workflow handles a large backlog.
 
 
 class State(TypedDict, total=False):
     offline: bool
+    inbox: bool
     log: list
     failed: str  # The name of the step that failed, if one did.
     problem: str
@@ -43,7 +45,7 @@ def collector(state):
     if state.get("offline"):
         print("Skipped, using the PDFs already here")
         return 0
-    return collect.main([])
+    return inbox.main() if state.get("inbox") else collect.main([])
 
 
 def embedder(state):
@@ -57,7 +59,7 @@ def labeller(state):
     except requests.RequestException:
         print("Skipped, because no local model is running. New outbreaks stay unlabelled for now")
         return 0
-    return label.main(["--minutes", str(LABEL_MINUTES)])
+    return label.main(["--limit", str(LABEL_LIMIT)])
 
 
 def plain(main):
@@ -136,9 +138,11 @@ def build(steps=STEPS):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run the weekly steps in order.")
-    parser.add_argument("--offline", action="store_true", help="do not look for new reports")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--offline", action="store_true", help="do not look for new reports")
+    source.add_argument("--inbox", action="store_true", help="take in the PDFs in inbox/ instead of downloading")
     args = parser.parse_args(argv)
-    result = build().invoke({"offline": args.offline, "log": []}, {"recursion_limit": len(STEPS) + 5})
+    result = build().invoke({"offline": args.offline, "inbox": args.inbox, "log": []}, {"recursion_limit": len(STEPS) + 5})
     return 1 if result.get("failed") else 0
 
 

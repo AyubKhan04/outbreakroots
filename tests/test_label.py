@@ -114,7 +114,7 @@ def test_accuracy_report(small, monkeypatch):
     gold = label.Gold(small, [hand(1), hand(3, "Religious gathering")], sample)
     answers = accuracy.measure(gold, sample)
     assert len(answers) == 2 * 2 * 3
-    text = accuracy.report(answers)
+    text = accuracy.report(accuracy.add_rules(answers, {row["outbreak_id"]: row["comment"] for row in gold.rows}))
     assert "| Setting | 0% | 50% | 25% | 50% |" in text
     assert "| Suspected source | 100% | 100% | 100% | 100% |" in text
     assert "| Religious gathering | Jail | 1 |" in text

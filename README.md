@@ -46,7 +46,7 @@ Dataset: 4,313 outbreaks from 82 weekly reports.
 - [x] 9. Clustering for new patterns
 - [x] 10. Agent workflow
 - [ ] 11. Analysis and reports (weekly, monthly and overview done, settings and sources wait for the labels)
-- [ ] 12. Weekly schedule
+- [ ] 12. Weekly update (starts when a PDF is uploaded to [`inbox/`](inbox/README.md), not yet tried on GitHub)
 - [ ] 13. Final polish
 
 ## Folders
@@ -83,6 +83,10 @@ streamlit run web/app.py
 ```
 
 [How to publish it for free](web/README.md#publish-it-for-free)
+
+## Add a new week
+
+Upload the PDF to [`inbox/`](inbox/README.md). GitHub does the rest.
 
 ## Collect and extract
 

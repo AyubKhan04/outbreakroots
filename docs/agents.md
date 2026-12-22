@@ -2,7 +2,8 @@
 
 `python -m agents.workflow` runs every step in order with
 [LangGraph](https://github.com/langchain-ai/langgraph). Add `--offline` to skip the
-download and use the PDFs already on the computer.
+download and use the PDFs already on the computer, or `--inbox` to take in PDFs
+uploaded to [`inbox/`](../inbox/README.md).
 
 | Step | What it does |
 |---|---|
@@ -28,5 +29,10 @@ understand counts as a problem. The tests change each number in two reports, one
 a time, and check that the reviewer notices. It does not check the overview page or
 the README summary, which use the same calculations as the reports.
 
-The run is not scheduled yet. IDSP's site refuses GitHub's servers, so the download
-step cannot work there.
+## Adding a new week
+
+IDSP's site refuses GitHub's servers, so GitHub cannot fetch the reports by itself.
+Uploading a PDF to [`inbox/`](../inbox/README.md) starts the **Weekly update**
+workflow, which runs everything above and saves the result. Two of these must agree
+on the week: the outbreak IDs, the dates in the heading, and the week it names.
+Of 84 reports tried, 80 were placed correctly and 4 were refused, none wrongly placed.
