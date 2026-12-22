@@ -7,6 +7,9 @@ Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohf
 |---|---|
 | `report_index.csv` | Reports collected so far, with source link and checksum |
 | `outbreaks.csv` | One row per outbreak, with source link and page |
+| `gold_sample.csv` | The 200 comments chosen for hand labelling |
+| `possible_duplicates.csv` | Pairs that may be one outbreak reported twice |
+| `vectors/` | Vector index for the similar-outbreak search |
 | `extract_issues.csv` | Rows that could not be read and need a check by hand |
 
 The PDFs are not stored in the repository. More than 800 of them would make it
@@ -24,4 +27,4 @@ the material is not used in a misleading or derogatory way.
 - `disease` is tidied so that spelling variants match. `disease_as_printed` keeps
   the wording in the report.
 
-Labels, the review queue and the vector index will be added later.
+Labels and the review queue will be added later.

@@ -22,7 +22,7 @@ accuracy and update time once the pipeline is running.
 - [ ] 3. Extract outbreak rows (works on reports that number each outbreak, not yet on older ones such as 2011 and 2013)
 - [ ] 4. Backfill past years (82 reports done)
 - [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
-- [ ] 6. Vector search
+- [x] 6. Vector search
 - [ ] 7. Label with a local model
 - [ ] 8. Validation
 - [ ] 9. Clustering for new patterns
@@ -43,7 +43,18 @@ accuracy and update time once the pipeline is running.
 | `reports/` | Weekly and monthly reports |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
-| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
+| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
+
+## Search for similar outbreaks
+
+Needs Python 3.13. The first search downloads a small open model (83 MB).
+
+```
+pip install -r requirements.txt
+python -m search "illness after wedding food in Tamil Nadu"
+```
+
+[How the search works](docs/search.md)
 
 ## Collect and extract
 
@@ -54,6 +65,8 @@ computer. Needs Python 3.13.
 pip install -r requirements.txt
 python -m pipeline.collect --limit 5
 python -m pipeline.extract
+python -m search.index
+python -m search.duplicates
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
