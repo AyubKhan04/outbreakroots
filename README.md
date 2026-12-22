@@ -12,8 +12,26 @@ meals, water sources and more.
 
 ## Latest week
 
-This section will show the latest summary, key charts, dataset size, label
-accuracy and update time once the pipeline is running.
+<!-- latest:start -->
+**Week 13 of 2025** is the newest report collected.
+
+**40 outbreaks** in 15 states and territories, with 763 cases and 1 death. That is fewer than the average of 48 in the 4 reports before.
+
+| Disease | Outbreaks | Cases | Deaths |
+|---|---:|---:|---:|
+| Chickenpox | 12 | 105 | 0 |
+| Acute Diarrheal Disease | 7 | 170 | 0 |
+| Hepatitis A | 6 | 136 | 0 |
+| Food Poisoning | 4 | 151 | 0 |
+| Measles | 4 | 110 | 0 |
+| 6 more | 7 | 91 | 1 |
+
+![Outbreaks in each weekly report](reports/charts/weekly.svg)
+
+[Full weekly report](reports/weekly/2025-W13.md) · [March 2025](reports/monthly/2025-03.md) · [Overview](reports/overview.md)
+
+Dataset: 4,313 outbreaks from 82 weekly reports.
+<!-- latest:end -->
 
 ## Build status
 
@@ -27,7 +45,7 @@ accuracy and update time once the pipeline is running.
 - [ ] 8. Validation (rows checked, second pass on uncertain labels to come)
 - [x] 9. Clustering for new patterns
 - [ ] 10. Agent workflow
-- [ ] 11. Analysis and reports
+- [ ] 11. Analysis and reports (weekly, monthly and overview done, settings and sources wait for the labels)
 - [ ] 12. Weekly schedule
 - [ ] 13. Final polish
 
@@ -40,7 +58,7 @@ accuracy and update time once the pipeline is running.
 | `agents/` | LangGraph workflow |
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
-| `reports/` | Weekly and monthly reports |
+| `reports/` | [Overview](reports/overview.md), weekly and monthly reports |
 | `web/` | The [Streamlit website](web/README.md) |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
@@ -80,6 +98,7 @@ python -m search.duplicates
 python -m search.patterns
 python -m pipeline.facts
 python -m pipeline.validate
+python -m analysis.report
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
