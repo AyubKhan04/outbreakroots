@@ -6,8 +6,9 @@ Turns India's weekly IDSP outbreak reports into a clean, searchable dataset of
 where and why disease outbreaks happen: weddings, religious gatherings, mid-day
 meals, water sources and more.
 
-> **Status: early build.** The dataset holds three sample reports so far (weeks
-> 1 and 10 of 2024, and week 10 of 2025).
+> **Status: early build.** The dataset holds 4,313 outbreaks from 82 weekly
+> reports: all of 2024 except week 4, weeks 1 to 13 of 2025, 17 weeks of 2023
+> and one week of 2020.
 
 ## Latest week
 
@@ -18,8 +19,8 @@ accuracy and update time once the pipeline is running.
 
 - [x] 1. Setup
 - [ ] 2. Collect the report links and PDFs (written, not yet run on the live site)
-- [ ] 3. Extract outbreak rows (works on 2024 and 2025 reports, other years untested)
-- [ ] 4. Backfill past years
+- [ ] 3. Extract outbreak rows (works on reports that number each outbreak, not yet on older ones such as 2011 and 2013)
+- [ ] 4. Backfill past years (82 reports done)
 - [ ] 5. Hand-label 200 test comments
 - [ ] 6. Vector search
 - [ ] 7. Label with a local model

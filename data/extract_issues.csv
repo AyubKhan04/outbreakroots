@@ -1,1 +1,5 @@
 report_year,report_week,source_page,outbreak_id,problem
+2011,52,0,,no outbreak IDs in this report
+2013,9,0,,no outbreak IDs in this report
+2024,31,28,GJ/BKT/2024/29/1638,"cases is '153\nCOVI', not a number"
+2025,2,13,TN/PUD/2025/02/29,outbreak ID appears twice
