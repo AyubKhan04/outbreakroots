@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ["qwen3.5:2b", "qwen3.5:4b", "granite4.1:3b"]
+        model: ["qwen3.5:2b", "qwen3.5:4b"]
     env:
       OLLAMA_VERSION: 0.40.25
       OLLAMA_MODELS: /home/runner/ollama-models

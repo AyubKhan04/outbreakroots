@@ -72,6 +72,11 @@ DEMONSTRATIONS = (
     ("Cases were reported from a residential school in Block Devgarh. Cases presented with loose stools. "
      "2 water samples were found unfit for drinking. Result of stool samples awaited.",
      ("residential school", "Hostel", "2 water samples were found unfit for drinking", "Water", "", "Not stated")),
+    ("Cases were reported from Village Belpur. Cases presented with vomiting after eating prasad at a temple. Rectal swabs "
+     "did not show growth of any organism. Water samples showed growth of Coliforms.",
+     ("eating prasad at a temple", "Religious gathering", "eating prasad at a temple. Rectal swabs did not show growth of "
+      "any organism. Water samples showed growth of Coliforms", "Food and water",
+      "Rectal swabs did not show growth of any organism", "No")),
     ("Death of a 40 year old male occurred with history of dog bite in Village Lakhanpur. No sample was collected.",
      ("", "Unknown", "dog bite", "Other", "", "Not stated")),
 )
@@ -85,9 +90,11 @@ Work in this order:
 1. setting_evidence: copy the words that name an event or a kind of place, such as a wedding, a school or a jail.
    A village, ward, block, district, PHC, CHC or hospital is not a setting. If nothing else is named, leave this empty.
 2. setting: if setting_evidence is empty, this is Unknown. Most comments are Unknown.
-3. source_evidence: copy the words that say what made people ill. Leave empty if the comment does not say.
+3. source_evidence: copy the words that say what made people ill, such as a meal they ate, or that say water samples
+   were unfit, contaminated or showed growth. Leave empty if the comment has neither.
 4. source.
-5. lab_confirmed_evidence: copy the words that give the result of samples from patients. Leave empty if there is none.
+5. lab_confirmed_evidence: copy the words that give the result of samples from patients, such as blood, stool or
+   swabs. The result of a water or food sample does not belong here. Leave empty if there is none.
 6. lab_confirmed.
 {rules()}
 
