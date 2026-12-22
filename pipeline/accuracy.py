@@ -1,0 +1,110 @@
+"""Measure the labeller against the hand-labelled comments.
+
+    python -m pipeline.accuracy
+
+Each comment is labelled twice, with and without the nearest hand-labelled
+examples. A comment is never shown its own labels. The result goes to
+docs/accuracy.md, and every answer to data/accuracy.csv.
+"""
+
+import argparse
+import csv
+import sys
+from collections import Counter
+from pathlib import Path
+
+from pipeline.collect import DATA
+from pipeline.extract import read_rows
+from pipeline.gold import SAMPLE_PATH
+from pipeline.label import EXAMPLES, LABELS, MODEL, PROMPT_VERSION, Gold, ask
+from search.index import Index
+
+ANSWERS_PATH = DATA / "accuracy.csv"
+REPORT_PATH = Path(__file__).resolve().parent.parent / "docs" / "accuracy.md"
+NAMES = {"setting": "Setting", "source": "Suspected source", "lab_confirmed": "Lab confirmed"}
+FIELDS = ("outbreak_id", "examples", "label", "by_hand", "by_model", "confidence", "correct", "weight")
+
+
+def weights(rows, sample):
+    """How many comments in the whole dataset each labelled comment stands for."""
+    group = {row["outbreak_id"]: (row["sample_group"], int(row["group_size"])) for row in sample}
+    labelled = Counter(group[row["outbreak_id"]][0] for row in rows)
+    return {row["outbreak_id"]: group[row["outbreak_id"]][1] / labelled[group[row["outbreak_id"]][0]] for row in rows}
+
+
+def measure(gold, sample, model=MODEL):
+    """Label every hand-labelled comment. A reply that cannot be read counts as wrong."""
+    weight = weights(gold.rows, sample)
+    answers = []
+    for position, row in zip(gold.positions, gold.rows):
+        for count in (0, EXAMPLES):
+            try:
+                result = ask(row["comment"], gold.nearest(position, count) if count else (), model)
+            except ValueError as error:
+                print(f"{row['outbreak_id']}: {error}", file=sys.stderr)
+                result = {}
+            answers += [{
+                "outbreak_id": row["outbreak_id"], "examples": count, "label": name,
+                "by_hand": row[name], "by_model": result.get(name, ""),
+                "confidence": result.get(f"{name}_confidence", 0),
+                "correct": result.get(name) == row[name], "weight": weight[row["outbreak_id"]],
+            } for name in LABELS]
+    return answers
+
+
+def share(answers, weighted=False):
+    total = sum(a["weight"] if weighted else 1 for a in answers)
+    return sum((a["weight"] if weighted else 1) for a in answers if a["correct"]) / total if total else 0.0
+
+
+def report(answers, model=MODEL):
+    comments = len({a["outbreak_id"] for a in answers})
+    lines = [
+        "# Label accuracy", "",
+        f"Model `{model}`, prompt version {PROMPT_VERSION}, measured on {comments} hand-labelled comments.", "",
+        f"| Label | Without examples | With {EXAMPLES} examples | With examples, whole dataset (estimate) | Always the commonest label |",
+        "|---|---|---|---|---|",
+    ]
+    for name in LABELS:
+        without, with_ = ([a for a in answers if a["label"] == name and a["examples"] == n] for n in (0, EXAMPLES))
+        commonest = Counter(a["by_hand"] for a in with_).most_common(1)[0][1] / len(with_)
+        lines.append(f"| {NAMES[name]} | {share(without):.0%} | {share(with_):.0%} | {share(with_, True):.0%} | {commonest:.0%} |")
+    lines += [
+        "", "The hand-labelled comments hold more weddings, schools and similar settings than the dataset",
+        "does. The estimate for the whole dataset corrects for that. The last column is what a",
+        "labeller would score on these comments without reading them.", "",
+        "## Does confidence mean anything?", "",
+        "Share of labels that are right, by the confidence given (with examples).", "",
+        "| Confidence | Labels | Right |", "|---|---|---|",
+    ]
+    used = [a for a in answers if a["examples"] == EXAMPLES]
+    for low, high in ((0, 0.5), (0.5, 0.8), (0.8, 0.95), (0.95, 1.01)):
+        band = [a for a in used if low <= a["confidence"] < high]
+        if band:
+            lines.append(f"| {low} to {min(high, 1)} | {len(band)} | {share(band):.0%} |")
+    lines += ["", "## Settings most often confused", "", "| By hand | By model | Comments |", "|---|---|---|"]
+    wrong = Counter((a["by_hand"], a["by_model"] or "(no answer)") for a in used if a["label"] == "setting" and not a["correct"])
+    lines += [f"| {hand} | {machine} | {count} |" for (hand, machine), count in wrong.most_common(10)]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Measure the labeller against the hand labels.")
+    parser.add_argument("--model", default=MODEL)
+    args = parser.parse_args(argv)
+    gold = Gold.load(Index.load())
+    if len(gold.rows) <= EXAMPLES:
+        print("There are no hand labels yet. Run: python -m pipeline.gold --read FILE", file=sys.stderr)
+        return 1
+    answers = measure(gold, read_rows(SAMPLE_PATH), args.model)
+    with ANSWERS_PATH.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(answers)
+    REPORT_PATH.write_text(report(answers, args.model), encoding="utf-8")
+    print(REPORT_PATH.read_text(encoding="utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

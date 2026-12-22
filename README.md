@@ -23,7 +23,7 @@ accuracy and update time once the pipeline is running.
 - [ ] 4. Backfill past years (82 reports done)
 - [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
 - [x] 6. Vector search
-- [ ] 7. Label with a local model
+- [ ] 7. Label with a local model (written, waiting for the hand labels to measure accuracy)
 - [ ] 8. Validation
 - [ ] 9. Clustering for new patterns
 - [ ] 10. Agent workflow
@@ -41,9 +41,10 @@ accuracy and update time once the pipeline is running.
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
 | `reports/` | Weekly and monthly reports |
+| `web/` | The [Streamlit website](web/README.md) |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
-| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
+| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [labelling](docs/labelling.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
 
 ## Search for similar outbreaks
 
@@ -56,6 +57,15 @@ python -m search "illness after wedding food in Tamil Nadu"
 
 [How the search works](docs/search.md)
 
+## Website
+
+```
+pip install -r web/requirements.txt
+streamlit run web/app.py
+```
+
+[How to publish it for free](web/README.md#publish-it-for-free)
+
 ## Collect and extract
 
 The IDSP site refuses requests from GitHub's servers, so these run on your own
@@ -67,6 +77,7 @@ python -m pipeline.collect --limit 5
 python -m pipeline.extract
 python -m search.index
 python -m search.duplicates
+python -m pipeline.facts
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
