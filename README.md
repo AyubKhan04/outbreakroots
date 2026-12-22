@@ -6,7 +6,8 @@ Turns India's weekly IDSP outbreak reports into a clean, searchable dataset of
 where and why disease outbreaks happen: weddings, religious gatherings, mid-day
 meals, water sources and more.
 
-> **Status: setup.** No data has been collected yet.
+> **Status: early build.** The dataset holds three sample reports so far (weeks
+> 1 and 10 of 2024, and week 10 of 2025).
 
 ## Latest week
 
@@ -16,8 +17,8 @@ accuracy and update time once the pipeline is running.
 ## Build status
 
 - [x] 1. Setup
-- [ ] 2. Collect the report links and PDFs
-- [ ] 3. Extract outbreak rows
+- [ ] 2. Collect the report links and PDFs (written, not yet run on the live site)
+- [ ] 3. Extract outbreak rows (works on 2024 and 2025 reports, other years untested)
 - [ ] 4. Backfill past years
 - [ ] 5. Hand-label 200 test comments
 - [ ] 6. Vector search
@@ -43,16 +44,31 @@ accuracy and update time once the pipeline is running.
 | `tests/` | Automated checks |
 | `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
 
-## Run the tests
+## Collect and extract
 
-Needs Python 3.13.
+The IDSP site refuses requests from GitHub's servers, so these run on your own
+computer. Needs Python 3.13.
+
+```
+pip install -r requirements.txt
+python -m pipeline.collect --limit 5
+python -m pipeline.extract
+```
+
+Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
+top of `pipeline/collect.py`.
+
+## Run the tests
 
 ```
 pip install -r requirements-dev.txt
 pytest
 ```
 
-## Disclaimer
+## Source and disclaimer
+
+Data source: Integrated Disease Surveillance Programme (IDSP), Ministry of
+Health & Family Welfare, Government of India.
 
 This is a research project, not official health guidance. It is not affiliated
 with IDSP or the Government of India.

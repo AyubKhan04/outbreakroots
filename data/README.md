@@ -1,12 +1,18 @@
 # Data
 
-Nothing has been collected yet. This folder will hold:
+Source: Integrated Disease Surveillance Programme (IDSP), Ministry of Health &
+Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohfw.gov.in/index4.php?lang=1&level=0&linkid=406&lid=3689).
 
-- the index of IDSP reports already processed
-- the clean outbreak dataset (Parquet and CSV)
-- labels and the "needs review" queue
-- the vector index
+| File | Contents |
+|---|---|
+| `report_index.csv` | Reports collected so far, with source link and checksum |
+| `outbreaks.csv` | One row per outbreak, with source link and page |
+| `extract_issues.csv` | Rows that could not be read and need a check by hand |
 
-Every row will link back to its source PDF, page and outbreak ID. The original
-PDFs will be stored here only if the IDSP site's terms allow it. Otherwise the
-dataset will link to them.
+The PDFs are not stored in the repository. More than 800 of them would make it
+too large, so each row links to its source instead. IDSP's
+[copyright policy](https://idsp.mohfw.gov.in/index1.php?lang=1&level=0&linkid=50&lid=629)
+allows its material to be reproduced if the source is credited prominently and
+the material is not used in a misleading or derogatory way.
+
+Labels, the review queue and the vector index will be added later.

@@ -1,0 +1,4 @@
+year,week,url,filename,sha256,size_bytes,downloaded_at
+2024,1,https://drive.google.com/file/d/1SsmjJf-wrTtau9DM5YK3qthByCrmK7JE/view,2024-W01.pdf,42745d053e3792a60089e1b6277426f12145f5b7ad88c17cdcf278b022789199,961723,2026-12-22T10:17:07+00:00
+2024,10,https://drive.google.com/file/d/1lumtRYDosARGeEKcHfggt5epdtyitS1A/view,2024-W10.pdf,f1a32ce26bc34db19df27568176113cd7d2ac874e0be9fc10228744e372c6605,691389,2026-12-22T10:17:07+00:00
+2025,10,https://drive.google.com/file/d/1SlbSsNJcNn8e98GAkw_ZV8RCie5LAMvk/view,2025-W10.pdf,c9d33c0e89d3c9fe7c96a95445fb678620cb13765780f1ec5d098abf03e1be6f,744093,2026-12-22T10:17:07+00:00
