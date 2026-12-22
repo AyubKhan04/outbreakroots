@@ -41,6 +41,7 @@ accuracy and update time once the pipeline is running.
 | `analysis/` | Statistics and charts |
 | `data/` | Dataset, labels, review queue and vector index |
 | `reports/` | Weekly and monthly reports |
+| `web/` | The [Streamlit website](web/README.md) |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
 | `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [labelling](docs/labelling.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
@@ -55,6 +56,15 @@ python -m search "illness after wedding food in Tamil Nadu"
 ```
 
 [How the search works](docs/search.md)
+
+## Website
+
+```
+pip install -r web/requirements.txt
+streamlit run web/app.py
+```
+
+[How to publish it for free](web/README.md#publish-it-for-free)
 
 ## Collect and extract
 

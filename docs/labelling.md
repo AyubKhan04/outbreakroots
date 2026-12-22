@@ -32,6 +32,19 @@ rules are faster and easier to check than a model.
   does not mean that it did not happen.
 - Age ranges given in months, or as "below 15 years", are left empty.
 
+## Choosing the model
+
+Three small models were tried on 30 comments that are not in the hand-labelled
+set. This was a look by eye, not a measurement.
+
+- `qwen3.5:2b` (the default) named most settings and patient results correctly,
+  at about 11 seconds a comment. It often misses water as a source when the comment
+  only says that water samples were unfit.
+- `qwen3.5:4b` was better at water in the first trial, and slower.
+- `granite4.1:3b` often called a village name a setting, and was too sure of itself.
+
+At this speed the whole dataset takes about 14 hours, so three runs on GitHub.
+
 ## Measuring accuracy
 
 `python -m pipeline.accuracy` labels each hand-labelled comment with and without
