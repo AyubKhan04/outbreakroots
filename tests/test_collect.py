@@ -4,13 +4,15 @@ import requests
 from pipeline import collect as c
 
 PDF = "/WriteReadData/l892s/"
+DRIVE = "https://drive.google.com/file/d/abc_1-2/view"
+# Laid out like the real page: mixed addresses, and some years on Google Drive.
 LISTING = f"""
 <table>
-<tr><td>2026</td><td><a href="{PDF}111.pdf">1st</a> <a href="WriteReadData/l892s/222.pdf">2nd</a></td></tr>
-<tr><td>2025</td><td><a href="{c.SITE}{PDF}333.pdf">52nd</a></td></tr>
+<tr><td>Year</td><td>Week</td></tr>
+<tr><td> 2026</td><td><a href="{c.SITE}{PDF}111.pdf">1st</a> <a href="http://www.idsp.mohfw.gov.in{PDF}222.pdf">2nd</a> 3rd</td></tr>
+<tr><td>2025 </td><td><a href="{DRIVE}?usp=sharing">1st</a> <a href="http://164.100.54.41{PDF}333.pdf">52nd</a></td></tr>
 </table>
 <a href="{PDF}999.pdf">Training manual</a>
-<a href="index.php">Home</a>
 """
 
 
@@ -44,18 +46,33 @@ def test_listing_gives_year_week_and_url_newest_first():
         (2026, 2, f"{c.SITE}{PDF}222.pdf"),
         (2026, 1, f"{c.SITE}{PDF}111.pdf"),
         (2025, 52, f"{c.SITE}{PDF}333.pdf"),
+        (2025, 1, DRIVE),
     ]
     assert unreadable == []
 
 
-@pytest.mark.parametrize("row", [
-    f'<tr><td><a href="{PDF}1.pdf">3rd</a></td></tr>',
-    f'<tr><td>2026 <a href="{PDF}1.pdf">60th</a></td></tr>',
-    '<tr><td>2026 <a href="https://example.com/1.pdf">3rd</a></td></tr>',
+@pytest.mark.parametrize("links", [
+    f'<a href="{PDF}1.pdf">60th</a>',
+    f'<a href="{PDF}1.pdf">Annexure</a>',
+    '<a href="https://example.com/1.pdf">3rd</a>',
 ])
-def test_week_links_that_cannot_be_trusted_are_reported(row):
-    reports, unreadable = c.parse_listing(f"<table>{row}</table>")
+def test_links_that_cannot_be_trusted_are_reported(links):
+    reports, unreadable = c.parse_listing(f"<table><tr><td>2026</td><td>{links}</td></tr></table>")
     assert reports == [] and len(unreadable) == 1
+
+
+def test_one_file_listed_under_two_weeks_is_kept_for_both():
+    rows = "".join(f'<tr><td>{y}</td><td><a href="{PDF}1.pdf">15th</a></td></tr>' for y in (2018, 2016))
+    reports, unreadable = c.parse_listing(f"<table>{rows}</table>")
+    assert [r.year for r in reports] == [2018, 2016] and unreadable == []
+
+
+def test_adding_a_file_by_hand_replaces_that_week(tmp_path):
+    pdf, index, raw = tmp_path / "in.pdf", tmp_path / "index.csv", tmp_path / "raw"
+    for body in (b"%PDF-1", b"%PDF-22"):
+        pdf.write_bytes(body)
+        c.add_file(pdf, c.Report(2025, 1, DRIVE), index, raw)
+    assert [(r.week, r.size_bytes, r.url) for r in c.read_index(index)] == [(1, 7, DRIVE)]
 
 
 def test_collect_downloads_only_new_reports(tmp_path):
@@ -71,7 +88,7 @@ def test_collect_downloads_only_new_reports(tmp_path):
     client = client_for(pages)
     assert c.collect(client, index_path=index, raw_dir=raw) == []
     assert client.session.requested[2:] == [f"{c.SITE}{PDF}333.pdf"]
-    assert (raw / "2025-W52-333.pdf").read_bytes() == b"%PDF-1.4 333"
+    assert (raw / "2025-W52.pdf").read_bytes() == b"%PDF-1.4 333"
 
 
 def test_failed_download_is_reported_and_not_indexed(tmp_path):

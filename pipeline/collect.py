@@ -4,6 +4,11 @@ Run from the repository root:
 
     python -m pipeline.collect --list          # show new reports, download nothing
     python -m pipeline.collect --limit 5       # download the 5 newest new reports
+
+The site links some reports (all of 2024 and early 2025) to Google Drive. Those
+are not downloaded automatically. Save the file in a browser, then add it:
+
+    python -m pipeline.collect --add report.pdf --year 2025 --week 10 --url LINK
 """
 
 import argparse
@@ -15,7 +20,7 @@ import time
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 import requests
@@ -23,6 +28,9 @@ from bs4 import BeautifulSoup
 
 SITE = "https://idsp.mohfw.gov.in"
 LISTING_URL = f"{SITE}/index4.php?lang=1&level=0&linkid=406&lid=3689"
+# Older links on the listing page use these addresses for the same files.
+SITE_ALIASES = {"idsp.mohfw.gov.in", "www.idsp.mohfw.gov.in", "idsp.nic.in", "164.100.54.41"}
+DRIVE_HOST = "drive.google.com"
 USER_AGENT = "WeeklyReportCollector/0.1"
 DELAY_SECONDS = 5
 TIMEOUT_SECONDS = 60
@@ -32,8 +40,8 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 INDEX_PATH = DATA / "report_index.csv"
 RAW_DIR = DATA / "raw"
 
-YEAR = re.compile(r"\b(20[0-3]\d)\b")
-WEEK = re.compile(r"\b(\d{1,2})\s*(?:st|nd|rd|th)\b", re.IGNORECASE)
+YEAR = re.compile(r"(20[0-3]\d)")
+WEEK = re.compile(r"(\d{1,2})\s*(?:st|nd|rd|th)", re.IGNORECASE)
 
 
 class CollectError(Exception):
@@ -48,7 +56,11 @@ class Report:
 
     @property
     def filename(self):
-        return f"{self.year}-W{self.week:02d}-{Path(urlsplit(self.url).path).name}"
+        return f"{self.year}-W{self.week:02d}.pdf"
+
+    @property
+    def on_drive(self):
+        return urlsplit(self.url).hostname == DRIVE_HOST
 
 
 @dataclass(frozen=True)
@@ -67,28 +79,39 @@ def is_site_url(url):
     return parts.scheme == "https" and parts.hostname == urlsplit(SITE).hostname
 
 
-def parse_listing(html):
-    """Return (reports, unreadable links), newest report first.
+def report_url(href):
+    """Return the address to use for a week's link, or None if it is not a report."""
+    parts = urlsplit(urljoin(LISTING_URL, href.strip()))
+    if parts.hostname in SITE_ALIASES and parts.path.lower().endswith(".pdf"):
+        return urlunsplit(("https", urlsplit(SITE).hostname, parts.path, "", ""))
+    if parts.hostname == DRIVE_HOST and parts.path.startswith("/file/d/"):
+        return urlunsplit(("https", DRIVE_HOST, parts.path, "", ""))
+    return None
 
-    Each year is a table row and each week in it is a link such as "13th".
+
+def parse_listing(html):
+    """Return (reports, unreadable week links), newest report first.
+
+    The page has one table row per year: the year in the first cell, then a
+    link for each week, such as "13th".
     """
     reports = {}
     unreadable = []
-    for link in BeautifulSoup(html, "html.parser").find_all("a", href=True):
-        url = urljoin(LISTING_URL, link["href"].strip())
-        if not urlsplit(url).path.lower().endswith(".pdf"):
+    for row in BeautifulSoup(html, "html.parser").find_all("tr"):
+        cells = row.find_all("td", recursive=False)
+        year = YEAR.fullmatch(cells[0].get_text(strip=True)) if cells else None
+        if year is None:
             continue
-        row = link.find_parent("tr")
-        week = WEEK.search(link.get_text(" ", strip=True))
-        if row is None or week is None:
-            continue
-        year = YEAR.search(row.get_text(" ", strip=True))
-        if year is None or not 1 <= int(week[1]) <= 53 or not is_site_url(url):
-            unreadable.append(url)
-            continue
-        reports.setdefault(url, Report(int(year[1]), int(week[1]), url))
-    ordered = sorted(reports.values(), key=lambda r: (r.year, r.week), reverse=True)
-    return ordered, unreadable
+        for link in row.find_all("a", href=True):
+            text = link.get_text(" ", strip=True)
+            week = WEEK.fullmatch(text)
+            url = report_url(link["href"])
+            key = (int(year[1]), int(week[1])) if week else None
+            if key is None or url is None or not 1 <= key[1] <= 53 or key in reports:
+                unreadable.append(f"{year[1]} {text!r}: {link['href']}")
+                continue
+            reports[key] = Report(*key, url)
+    return [reports[key] for key in sorted(reports, reverse=True)], unreadable
 
 
 class PoliteClient:
@@ -155,8 +178,7 @@ def write_index(rows, path=INDEX_PATH):
     temporary.replace(path)
 
 
-def download(client, report, raw_dir=RAW_DIR):
-    content = client.get(report.url).content
+def save(content, report, raw_dir=RAW_DIR):
     if not content.startswith(b"%PDF-"):
         raise CollectError(f"{report.url} is not a PDF")
     if len(content) > MAX_PDF_BYTES:
@@ -174,22 +196,34 @@ def download(client, report, raw_dir=RAW_DIR):
     )
 
 
+def add_file(path, report, index_path=INDEX_PATH, raw_dir=RAW_DIR):
+    """Add a report that was saved by hand, replacing any earlier entry for its week."""
+    row = save(Path(path).read_bytes(), report, raw_dir)
+    others = [r for r in read_index(index_path) if (r.year, r.week) != (row.year, row.week)]
+    write_index([*others, row], index_path)
+    return row
+
+
 def find_new(client, index):
     reports, unreadable = parse_listing(client.get(LISTING_URL).text)
     if not reports:
         raise CollectError("No reports found. The listing page may have changed.")
-    done = {row.url for row in index}
-    return [report for report in reports if report.url not in done], unreadable
+    done = {(row.year, row.week) for row in index}
+    new = [report for report in reports if (report.year, report.week) not in done]
+    return new, [f"Could not read a link: {item}" for item in unreadable]
 
 
 def collect(client, limit=None, year=None, index_path=INDEX_PATH, raw_dir=RAW_DIR):
     """Download new reports, saving the index after each one. Returns failures."""
     index = read_index(index_path)
-    new, unreadable = find_new(client, index)
-    failures = [f"Could not read year or week for {url}" for url in unreadable]
-    for report in [r for r in new if year in (None, r.year)][:limit]:
+    new, failures = find_new(client, index)
+    new = [report for report in new if year in (None, report.year)]
+    by_hand = [report for report in new if report.on_drive]
+    if by_hand:
+        print(f"{len(by_hand)} reports are on Google Drive and must be added by hand.")
+    for report in [report for report in new if not report.on_drive][:limit]:
         try:
-            row = download(client, report, raw_dir)
+            row = save(client.get(report.url).content, report, raw_dir)
         except (CollectError, requests.RequestException) as error:
             failures.append(f"{report.year} week {report.week}: {error}")
             continue
@@ -204,15 +238,22 @@ def main(argv=None):
     parser.add_argument("--list", action="store_true", help="show new reports without downloading")
     parser.add_argument("--limit", type=int, help="download at most this many reports")
     parser.add_argument("--year", type=int, help="only reports from this year")
+    parser.add_argument("--add", metavar="FILE", help="add a PDF saved by hand (needs --year, --week, --url)")
+    parser.add_argument("--week", type=int, choices=range(1, 54), metavar="1-53")
+    parser.add_argument("--url", help="where the added PDF came from")
     args = parser.parse_args(argv)
+    if args.add and None in (args.year, args.week, args.url):
+        parser.error("--add needs --year, --week and --url")
     client = PoliteClient()
     try:
-        if args.list:
-            new, unreadable = find_new(client, read_index())
+        if args.add:
+            print(f"Added {add_file(args.add, Report(args.year, args.week, args.url)).filename}")
+            failures = []
+        elif args.list:
+            new, failures = find_new(client, read_index())
             for report in new:
                 if args.year in (None, report.year):
                     print(report.year, report.week, report.url)
-            failures = [f"Could not read year or week for {url}" for url in unreadable]
         else:
             failures = collect(client, args.limit, args.year)
     except (CollectError, requests.RequestException) as error:
