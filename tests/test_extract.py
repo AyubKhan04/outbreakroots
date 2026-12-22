@@ -37,6 +37,13 @@ def test_row_cut_by_a_page_break_is_joined():
     assert outbreak.comment == "Cases reported from a hostel. Samples were sent."
 
 
+def test_row_without_an_id_inside_a_page_is_an_issue():
+    stray = ["", "", "", "", "", "", "", "", "", "Part of some comment."]
+    [outbreak], issues = e.parse_pages([page(HEADER, ROW, stray)], SOURCE)
+    assert outbreak.comment == "Cases reported from a hostel."
+    assert "unexpected row" in issues[0].problem
+
+
 def test_late_and_follow_up_sections():
     late_title = ["DISEASE O", "UTBREAKS", "OF P", "REVI", "OUS WEE", "KS REPO", "RTED LATE", "", ""]
     follow_title = ["FOLLOW UP DISEASE OUTBREAKS OF PREVIOUS WEEKS"] + [""] * 8
@@ -104,8 +111,8 @@ def test_only_lines_across_the_table_divide_it():
     def edge(top, x0, x1):
         return {"top": top, "x0": x0, "x1": x1}
 
-    edges = [edge(10, 0, 60), edge(10.5, 60, 100), edge(20, 40, 60), edge(30, 0, 100)]
-    assert e.dividing_lines(edges, "top", "x0", "x1", 100) == [10.25, 30]
+    edges = [edge(10, 0, 60), edge(10.5, 60, 100), edge(20, 40, 60), edge(25, 0, 89), edge(30, 0, 100)]
+    assert e.dividing_lines(edges, "top", "x0", "x1", 95) == [10.25, 30]
 
 
 def test_saved_dataset_is_consistent():

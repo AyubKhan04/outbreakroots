@@ -26,7 +26,8 @@ ISSUES_PATH = DATA / "extract_issues.csv"
 OUTBREAK_ID = re.compile(r"[A-Z]{1,3}/[A-Z]{2,8}/?20\d{2}/\d{1,2}/\d+")
 DATE = re.compile(r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\.?")  # Day comes first.
 MIN_TABLE_WIDTH = 0.6  # Share of the page. Narrower tables are parts of a cell.
-MIN_LINE_COVER = 0.8  # Share of the table a line must cross to divide it.
+MIN_ROW_LINE = 0.95  # Share of the table's width a line must cross to divide rows.
+MIN_COLUMN_LINE = 0.8  # Share of its height. Section titles interrupt these lines.
 MIN_COLUMN_WIDTH = 12
 MIN_COLUMNS = 8  # Notes on the page, such as the COVID-19 status, have fewer.
 SMALL_WORDS = {"and", "of", "in", "or", "the", "with", "due", "to"}
@@ -208,7 +209,7 @@ def parse_pages(pages, source):
         for found in OUTBREAK_ID.findall(text):
             seen_in_text.setdefault(found, number)
         for table in tables:
-            for row in table:
+            for position, row in enumerate(table):
                 cells = [(cell or "").strip() for cell in row]
                 if not any(cells):
                     continue
@@ -225,7 +226,7 @@ def parse_pages(pages, source):
                     continue
                 elif any(re.sub(r"\s", "", cell).lower().startswith("uniqueid") for cell in cells[:2]):
                     current = None
-                elif current and not first and len(cells) >= len(current):
+                elif current and position == 0 and not first and len(cells) >= len(current):
                     rest = cells[len(cells) - len(current):]
                     current[:] = [f"{a}\n{b}".strip() for a, b in zip(current, rest)]
                 elif records or OUTBREAK_ID.search(text):
@@ -252,11 +253,11 @@ def parse_pages(pages, source):
     return list(outbreaks.values()), sorted(issues, key=lambda i: (i.source_page, i.outbreak_id))
 
 
-def dividing_lines(edges, position, start, end, length):
-    """Return positions of lines that cross most of the table.
+def dividing_lines(edges, position, start, end, min_length):
+    """Return positions of lines that are long enough to divide the table.
 
     Cell shading also draws short lines around each line of text. Those cross
-    only one or two columns, so they are left out.
+    only some of the columns, so they are left out.
     """
     groups = []
     for edge in sorted(edges, key=lambda e: e[position]):
@@ -270,7 +271,7 @@ def dividing_lines(edges, position, start, end, length):
         for edge in sorted(group, key=lambda e: e[start]):
             covered += max(0, edge[end] - max(edge[start], reached))
             reached = max(reached, edge[end])
-        if covered >= MIN_LINE_COVER * length:
+        if covered >= min_length:
             lines.append(sum(edge[position] for edge in group) / len(group))
     return lines
 
@@ -282,8 +283,8 @@ def read_table(page, bbox):
         e for e in page.edges
         if e["x0"] >= left - 2 and e["x1"] <= right + 2 and e["top"] >= top - 2 and e["bottom"] <= bottom + 2
     ]
-    rows = dividing_lines([e for e in edges if e["orientation"] == "h"], "top", "x0", "x1", right - left)
-    columns = dividing_lines([e for e in edges if e["orientation"] == "v"], "x0", "top", "bottom", bottom - top)
+    rows = dividing_lines([e for e in edges if e["orientation"] == "h"], "top", "x0", "x1", MIN_ROW_LINE * (right - left))
+    columns = dividing_lines([e for e in edges if e["orientation"] == "v"], "x0", "top", "bottom", MIN_COLUMN_LINE * (bottom - top))
     if len(rows) < 2 or len(columns) < 2:
         return []
     if right - columns[-1] > MIN_COLUMN_WIDTH:
