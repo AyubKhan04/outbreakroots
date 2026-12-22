@@ -25,7 +25,7 @@ accuracy and update time once the pipeline is running.
 - [x] 6. Vector search
 - [ ] 7. Label with a local model (written, accuracy being measured)
 - [ ] 8. Validation (rows checked, second pass on uncertain labels to come)
-- [ ] 9. Clustering for new patterns
+- [x] 9. Clustering for new patterns
 - [ ] 10. Agent workflow
 - [ ] 11. Analysis and reports
 - [ ] 12. Weekly schedule
@@ -77,6 +77,7 @@ python -m pipeline.collect --limit 5
 python -m pipeline.extract
 python -m search.index
 python -m search.duplicates
+python -m search.patterns
 python -m pipeline.facts
 python -m pipeline.validate
 ```

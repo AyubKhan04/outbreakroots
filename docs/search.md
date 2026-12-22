@@ -29,6 +29,19 @@ the word bonus it was 118. The synonyms were chosen after seeing these searches,
 so expect somewhat less on new ones. "Rat fever from paddy fields" still does badly, with
 1 right result.
 
+## New pattern candidates
+
+`python -m search.patterns` looks for causes that the settings list does not cover:
+
+1. It takes the sentences that explain a cause and name none of the known settings.
+2. It keeps the words that name the cause, such as "wild mushrooms".
+3. It groups those words by meaning with HDBSCAN, and lists each group found in at
+   least 4 outbreaks and 3 districts.
+
+`data/pattern_candidates.csv` shows those seen in the last 8 report weeks first. They
+are suggestions, and a person decides whether one becomes a label. Counts are too
+low, because an outbreak is missed when its cause is worded in an unusual way.
+
 ## Possible duplicates
 
 `python -m search.duplicates` lists pairs with the same disease, district and
