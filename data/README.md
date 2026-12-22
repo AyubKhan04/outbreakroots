@@ -7,7 +7,8 @@ Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohf
 |---|---|
 | `report_index.csv` | Reports collected so far, with source link and checksum |
 | `outbreaks.csv` | One row per outbreak, with source link and page |
-| `gold_sample.csv` | The 200 comments chosen for hand labelling |
+| `gold_sample.csv` | The 200 comments chosen for testing |
+| `gold_labels.csv` | Labels for those 200 comments, written by Claude, not by a person |
 | `facts.csv` | Samples, health camps, chlorination, ages and germs found, one row per outbreak |
 | `possible_duplicates.csv` | Pairs that may be one outbreak reported twice |
 | `vectors/` | Vector index for the similar-outbreak search |

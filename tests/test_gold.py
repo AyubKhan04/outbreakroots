@@ -56,3 +56,26 @@ def test_filled_sheet_is_read_back(tmp_path):
 
 def test_guide_explains_every_setting():
     assert set(SETTINGS) <= {name for name, _ in g.GUIDE}
+
+
+def test_every_test_comment_has_a_label():
+    labels = read_rows(g.LABELS_PATH)
+    assert [row["outbreak_id"] for row in labels] == [row["outbreak_id"] for row in read_rows(g.SAMPLE_PATH)]
+    for row in labels:
+        assert row["setting"] in SETTINGS and row["source"] in g.SOURCES and row["lab_confirmed"] in g.LAB_CONFIRMED
+
+
+def test_the_check_sheet_shows_no_answers(tmp_path):
+    path = tmp_path / "check.xlsx"
+    g.main(["--check", str(path)])
+    rows = list(load_workbook(path)[g.SHEET].iter_rows(min_row=g.FIRST_ROW, values_only=True))
+    assert len(rows) == g.CHECKED
+    assert all(value is None for row in rows for value in row[2:7])
+
+
+def test_compare_counts_agreement():
+    claude = [{"outbreak_id": "ID1", "setting": "Jail", "source": "Food", "lab_confirmed": "No"}]
+    person = [{**claude[0], "source": "Water"}]
+    assert g.compare(person, claude) == [
+        "setting: 1 of 1 agree", "source: 0 of 1 agree", "lab_confirmed: 1 of 1 agree",
+        "ID1 source: person 'Water', Claude 'Food'"]

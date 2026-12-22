@@ -21,9 +21,9 @@ accuracy and update time once the pipeline is running.
 - [ ] 2. Collect the report links and PDFs (written, not yet run on the live site)
 - [ ] 3. Extract outbreak rows (works on reports that number each outbreak, not yet on older ones such as 2011 and 2013)
 - [ ] 4. Backfill past years (82 reports done)
-- [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
+- [x] 5. Label 200 test comments (by Claude, not by a person)
 - [x] 6. Vector search
-- [ ] 7. Label with a local model (written, waiting for the hand labels to measure accuracy)
+- [ ] 7. Label with a local model (written, accuracy being measured)
 - [ ] 8. Validation
 - [ ] 9. Clustering for new patterns
 - [ ] 10. Agent workflow

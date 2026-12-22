@@ -23,7 +23,7 @@ def test_row_is_cleaned():
     assert issues == []
     assert outbreak == e.Outbreak(
         outbreak_id="TN/TVM/2025/10/25", report_year=2025, report_week=10, state="Tamil Nadu",
-        district="Tiruvannamalai", disease="Acute Diarrheal Disease",
+        district="Tiruvannamalai", district_as_printed="Tiruvannamalai", disease="Acute Diarrheal Disease",
         disease_as_printed="Acute Diarrhoeal Disease", cases=12, deaths=1, start_date="2025-02-28",
         reporting_date="2025-03-03", status="Under Control", reported_late=False, follow_up=False,
         comment="Cases reported from a hostel.", source_url=SOURCE.url, source_page=1,

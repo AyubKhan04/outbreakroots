@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 from typing import Literal
 
 import requests
@@ -34,7 +35,7 @@ from search.index import Index, key, sentences
 LABELS_PATH = DATA / "labels.csv"
 OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = "qwen3.5:2b"
-PROMPT_VERSION = "1"  # Raise this when the prompt changes, and measure accuracy again.
+PROMPT_VERSION = "2"  # Raise this when the prompt changes, and measure accuracy again.
 EXAMPLES = 5
 LABELS = {"setting": SETTINGS, "source": SOURCES, "lab_confirmed": LAB_CONFIRMED}
 NOTHING_FOUND = {"Unknown", "Not stated"}  # These need no quote.
@@ -56,7 +57,7 @@ class Answer(BaseModel):
 
 
 def rules():
-    """The same definitions that the hand-labelling sheet gives a person."""
+    """The same definitions as the Guide in the labelling sheet."""
     start = next(i for i, (name, _) in enumerate(GUIDE) if name.startswith("Setting:"))
     return "\n".join(f"\n{name}" if text is None else f"- {name}: {text}" for name, text in GUIDE[start:]).replace(" Write it in Notes.", "")
 
@@ -113,7 +114,7 @@ def messages(comment, examples=()):
     """Build the prompt. JSON quoting keeps a comment from ending its own quotation."""
     parts = []
     if examples:
-        parts.append("Similar comments that a person has labelled:")
+        parts.append("Similar comments that are already labelled:")
         for example in examples:
             labels = {name: example[name] for name in LABELS}
             parts.append(f"Comment: {json.dumps(' '.join(sentences(example['comment'])), ensure_ascii=False)}\n"
@@ -187,7 +188,7 @@ def ask(comment, examples=(), model=MODEL):
 
 
 class Gold:
-    """The hand-labelled comments, and the nearest ones to any outbreak."""
+    """The 200 comments that Claude labelled, and the nearest ones to any outbreak."""
 
     def __init__(self, index, labels, sample):
         self.index = index
@@ -215,11 +216,15 @@ def identity(row):
     return row["outbreak_id"], row["report_year"], row["report_week"]
 
 
-def label_all(index, gold, path, limit, minutes, model=MODEL):
-    """Label what is not labelled yet, newest first. Return (labelled, failed, left)."""
+def label_all(index, gold, path, limit, minutes, model=MODEL, part=(1, 1)):
+    """Label what is not labelled yet, newest first. Return (labelled, failed, left).
+
+    part is (which, of how many), so that several machines can share the work.
+    """
     done = {(*identity(row), row["comment_key"]) for row in read_rows(path)} if path.exists() else set()
     todo = [i for i, row in enumerate(index.rows) if (*identity(row), key(row["comment"])) not in done]
     todo.sort(key=lambda i: (int(index.rows[i]["report_year"]), int(index.rows[i]["report_week"])), reverse=True)
+    todo = todo[part[0] - 1::part[1]]
     stop = time.monotonic() + minutes * 60
     labelled = failed = 0
     new_file = not path.exists()
@@ -245,14 +250,29 @@ def label_all(index, gold, path, limit, minutes, model=MODEL):
     return labelled, failed, len(todo) - labelled
 
 
+def merge(paths, target):
+    """Join the files that several parts wrote, one row per outbreak report."""
+    rows = {identity(row): row for path in paths for row in read_rows(path)}
+    with target.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows[name] for name in sorted(rows))
+    return len(rows)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Label comments with a local model.")
     parser.add_argument("--limit", type=int, help="label at most this many comments")
     parser.add_argument("--minutes", type=float, default=330, help="stop after this long (default: 330)")
     parser.add_argument("--model", default=MODEL)
+    parser.add_argument("--part", type=int, nargs=2, default=(1, 1), metavar=("N", "OF"), help="label only part N of OF")
+    parser.add_argument("--merge", nargs="+", type=Path, metavar="FILE", help="join files from several parts and stop")
     args = parser.parse_args(argv)
+    if args.merge:
+        print(f"Joined {merge(args.merge, LABELS_PATH)} labelled comments")
+        return 0
     index = Index.load()
-    labelled, failed, left = label_all(index, Gold.load(index), LABELS_PATH, args.limit, args.minutes, args.model)
+    labelled, failed, left = label_all(index, Gold.load(index), LABELS_PATH, args.limit, args.minutes, args.model, args.part)
     print(f"Labelled {labelled} comments, {failed} failed, {left} left")
     return 1 if failed and not labelled else 0
 

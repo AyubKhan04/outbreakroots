@@ -1,6 +1,6 @@
 first_id,second_id,state,district,disease,first_cases,second_cases,days_apart,similarity
 MP/GUN/2024/11/421,MP/GUN/2024/11/422,Madhya Pradesh,Guna,Measles,6,6,0,0.99
-CT/JAN/2023/40/1357,CT/JAN/2023/41/1408,Chhattisgarh,Janjgir- Champa,Acute Diarrheal Disease,25,14,7,0.98
+CT/JAN/2023/40/1357,CT/JAN/2023/41/1408,Chhattisgarh,Janjgir-Champa,Acute Diarrheal Disease,25,14,7,0.98
 KL/PLK/2024/50/2927,KL/PLK/2024/50/2928,Kerala,Palakkad,Mumps,15,20,2,0.97
 AS/JRT/2023/31/864,AS/JRT/2023/31/867,Assam,Jorhat,Japanese Encephalitis,1,1,9,0.94
 KL/ERN/2024/08/282,KL/ERN/2024/12/515,Kerala,Ernakulam,Hepatitis A,9,6,7,0.89

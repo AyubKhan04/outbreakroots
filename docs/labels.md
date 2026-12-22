@@ -1,11 +1,9 @@
 # Label definitions
 
-Draft. These may change while the 200 test comments are labelled by hand.
-
 The rule behind every label: use only what the comment says. If it does not say,
 the label is "Unknown" or "Not stated".
 
-## Labels tested by hand
+## Labels that are tested
 
 **Setting**: where, or at what event, people fell ill.
 
@@ -34,12 +32,34 @@ when samples were only collected.
 **Lab confirmed**: Yes if at least one patient sample was positive, No if patient
 samples were tested and none was positive, otherwise Not stated.
 
-## Labels not tested by hand
+## Labels that are not tested
 
 Samples collected, germ found, health camp, chlorination and age range appear as
 plain words in the comment, so [fixed rules](labelling.md#facts-read-by-fixed-rules)
 read them into `data/facts.csv`. Affected group, such as students or labourers,
 is planned.
+
+## Who labelled the 200 test comments
+
+**Claude, an AI model, labelled them, not a person.** It read each comment against
+the definitions above, without seeing the small model's answers. The accuracy
+figures therefore show how often the small model agrees with Claude. Where Claude
+is wrong, a right answer from the small model counts as a mistake.
+
+A person can check 30 of them: `python -m pipeline.gold --check FILE` writes a blank
+sheet and `--compare FILE` shows how often the person and Claude agree. This has
+not been done yet.
+
+Cases the definitions leave open were settled like this:
+
+- Going to a wedding or feast is a setting. Food is the source only when the
+  comment mentions eating, a meal or food as the cause.
+- "Food from a common place" in a village has an unknown setting.
+- Prasad and festivals count as religious, even at a social function.
+- Ashram, Nivashi and Kasturba Gandhi Balika Vidyalaya schools are residential, so
+  they count as hostels.
+- A canteen in a hostel counts as the hostel.
+- Any germ grown from a patient sample is a positive result.
 
 ## How the 200 comments were chosen
 

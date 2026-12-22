@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: Measure accuracy on the hand-labelled comments, or label new ones
+        description: Measure accuracy on the 200 test comments, or label new ones
         type: choice
         options: [accuracy, label]
         default: accuracy
@@ -13,8 +13,8 @@ on:
         description: Ollama model
         default: "qwen3.5:2b"
       limit:
-        description: Most comments to label
-        default: "1000"
+        description: Most comments for each machine to label
+        default: "2000"
 
 permissions:
   contents: read
@@ -33,6 +33,10 @@ jobs:
     # Standard runners are free for public repositories. Larger runners are not.
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.task == 'label' && '[1, 2, 3, 4]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -55,11 +59,11 @@ jobs:
       - if: inputs.task == 'accuracy'
         run: python -m pipeline.accuracy --model "$MODEL" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: inputs.task == 'label'
-        run: python -m pipeline.label --model "$MODEL" --limit "$LIMIT" --minutes 320 | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -m pipeline.label --model "$MODEL" --limit "$LIMIT" --minutes 320 --part ${{ matrix.part }} 4 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: labels
+          name: labels-${{ matrix.part }}
           path: |
             data/labels.csv
             data/accuracy.csv

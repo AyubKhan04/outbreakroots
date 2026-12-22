@@ -118,3 +118,13 @@ def test_accuracy_report(small, monkeypatch):
     assert "| Setting | 0% | 50% | 25% | 50% |" in text
     assert "| Suspected source | 100% | 100% | 100% | 100% |" in text
     assert "| Religious gathering | Jail | 1 |" in text
+
+
+def test_parts_share_the_work_and_join_again(small, tmp_path, monkeypatch):
+    monkeypatch.setattr(label, "ask", lambda comment, examples, model: label.read_answer(
+        reply({**ANSWER, "setting": "Unknown", "source": "Not stated"}), comment))
+    paths = [tmp_path / f"{n}.csv" for n in (1, 2)]
+    for n, path in enumerate(paths, start=1):
+        label.label_all(small, label.Gold(small, [], []), path, None, 5, part=(n, 2))
+    assert [len(read_rows(path)) for path in paths] == [2, 2]
+    assert label.merge(paths, tmp_path / "all.csv") == len(small.rows) == 4
