@@ -1,0 +1,67 @@
+name: Label
+
+# Started by hand. The results are attached to the run as a download.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Measure accuracy on the hand-labelled comments, or label new ones
+        type: choice
+        options: [accuracy, label]
+        default: accuracy
+      model:
+        description: Ollama model
+        default: "qwen3.5:2b"
+      limit:
+        description: Most comments to label
+        default: "1000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: label
+
+env:
+  OLLAMA_VERSION: 0.40.25
+  OLLAMA_MODELS: /home/runner/ollama-models
+  MODEL: ${{ inputs.model }}
+  LIMIT: ${{ inputs.limit }}
+
+jobs:
+  label:
+    # Standard runners are free for public repositories. Larger runners are not.
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.OLLAMA_MODELS }}
+          key: ollama-${{ inputs.model }}
+      - name: Start the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          timeout 60 sh -c 'until ollama list > /dev/null 2>&1; do sleep 1; done'
+          ollama pull "$MODEL"
+      - if: inputs.task == 'accuracy'
+        run: python -m pipeline.accuracy --model "$MODEL" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: inputs.task == 'label'
+        run: python -m pipeline.label --model "$MODEL" --limit "$LIMIT" --minutes 320 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: labels
+          path: |
+            data/labels.csv
+            data/accuracy.csv
+            docs/accuracy.md
+          if-no-files-found: ignore
