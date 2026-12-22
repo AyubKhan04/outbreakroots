@@ -21,7 +21,7 @@ accuracy and update time once the pipeline is running.
 - [ ] 2. Collect the report links and PDFs (written, not yet run on the live site)
 - [ ] 3. Extract outbreak rows (works on reports that number each outbreak, not yet on older ones such as 2011 and 2013)
 - [ ] 4. Backfill past years (82 reports done)
-- [ ] 5. Hand-label 200 test comments
+- [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
 - [ ] 6. Vector search
 - [ ] 7. Label with a local model
 - [ ] 8. Validation
