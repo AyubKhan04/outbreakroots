@@ -15,4 +15,13 @@ too large, so each row links to its source instead. IDSP's
 allows its material to be reproduced if the source is credited prominently and
 the material is not used in a misleading or derogatory way.
 
+## Counting outbreaks
+
+- Leave out rows where `follow_up` is `True`. They update an outbreak that is
+  already in the dataset.
+- `reported_late` marks outbreaks from earlier weeks. They have a start date but
+  no reporting date.
+- `disease` is tidied so that spelling variants match. `disease_as_printed` keeps
+  the wording in the report.
+
 Labels, the review queue and the vector index will be added later.
