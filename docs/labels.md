@@ -36,9 +36,10 @@ samples were tested and none was positive, otherwise Not stated.
 
 ## Labels not tested by hand
 
-Samples collected, pathogen named, health camp, chlorination, age range and
-affected group are also planned. They usually appear as plain words in the
-comment, so they are left out of the hand-labelled set to keep it short.
+Samples collected, germ found, health camp, chlorination and age range appear as
+plain words in the comment, so [fixed rules](labelling.md#facts-read-by-fixed-rules)
+read them into `data/facts.csv`. Affected group, such as students or labourers,
+is planned.
 
 ## How the 200 comments were chosen
 

@@ -23,7 +23,7 @@ accuracy and update time once the pipeline is running.
 - [ ] 4. Backfill past years (82 reports done)
 - [ ] 5. Hand-label 200 test comments (chosen, not yet labelled)
 - [x] 6. Vector search
-- [ ] 7. Label with a local model
+- [ ] 7. Label with a local model (written, waiting for the hand labels to measure accuracy)
 - [ ] 8. Validation
 - [ ] 9. Clustering for new patterns
 - [ ] 10. Agent workflow
@@ -43,7 +43,7 @@ accuracy and update time once the pipeline is running.
 | `reports/` | Weekly and monthly reports |
 | `notebooks/` | Analysis and search notebooks |
 | `tests/` | Automated checks |
-| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
+| `docs/` | [Method](docs/method.md), [labels](docs/labels.md), [labelling](docs/labelling.md), [search](docs/search.md), [limitations](docs/limitations.md), [free limits](docs/free-limits.md) |
 
 ## Search for similar outbreaks
 
@@ -67,6 +67,7 @@ python -m pipeline.collect --limit 5
 python -m pipeline.extract
 python -m search.index
 python -m search.duplicates
+python -m pipeline.facts
 ```
 
 Reports that IDSP keeps on Google Drive are added by hand. See the notes at the
