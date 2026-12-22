@@ -11,6 +11,8 @@ Family Welfare, Government of India, [weekly outbreak reports](https://idsp.mohf
 | `gold_labels.csv` | Labels for those 200 comments, written by Claude, not by a person |
 | `facts.csv` | Samples, health camps, chlorination, ages and germs found, one row per outbreak |
 | `possible_duplicates.csv` | Pairs that may be one outbreak reported twice |
+| `districts.csv` | District names seen so far, used to spot new or misspelt ones |
+| `review_queue.csv` | Doubtful rows, with the reason, for a person to look at |
 | `vectors/` | Vector index for the similar-outbreak search |
 | `extract_issues.csv` | Rows that could not be read and need a check by hand |
 
@@ -29,4 +31,15 @@ the material is not used in a misleading or derogatory way.
 - `disease` is tidied so that spelling variants match. `disease_as_printed` keeps
   the wording in the report.
 
-Setting and source labels, and the review queue, will be added later.
+- `district` uses one spelling for each district. `district_as_printed` keeps the
+  wording in the report. A row that lists many districts says "Several districts".
+
+## Review queue
+
+`python -m pipeline.validate` checks every row for deaths above cases, zero or very
+large counts, dates that do not fit the report week, repeated IDs, IDs that belong
+to another state, and district names not seen before. Doubtful rows stay in the
+dataset unchanged. The few dates compared with the PDFs so far were misprints in
+the report itself, not reading errors.
+
+Setting and source labels will be added later.
